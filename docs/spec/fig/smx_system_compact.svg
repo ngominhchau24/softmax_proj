@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="330" viewBox="0 0 660 330" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z"/></marker></defs>
+<rect x="10" y="108" width="520" height="212" fill="none" stroke="#000" stroke-dasharray="7 5"/>
+<rect x="40" y="10" width="200" height="72" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="140.0" y="43" text-anchor="middle" font-size="19">PC</text>
+<text x="140.0" y="65" text-anchor="middle" font-size="15">Python, System Console</text>
+<rect x="40" y="126" width="200" height="72" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="140.0" y="159" text-anchor="middle" font-size="19">JTAG to Avalon</text>
+<text x="140.0" y="181" text-anchor="middle" font-size="15">Master Bridge</text>
+<rect x="40" y="232" width="200" height="72" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="140.0" y="265" text-anchor="middle" font-size="19">smx_avalon</text>
+<text x="140.0" y="287" text-anchor="middle" font-size="15">thin wrapper</text>
+<rect x="350" y="232" width="150" height="72" fill="none" stroke="#000" stroke-width="1.6"/>
+<text x="425.0" y="274" text-anchor="middle" font-size="19">smx_core</text>
+<path d="M140,82 L140,126" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="152" y="102" text-anchor="start" font-size="16">USB-Blaster</text>
+<path d="M140,198 L140,232" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="152" y="220" text-anchor="start" font-size="16">Avalon-MM, 32 bit</text>
+<path d="M240,268 L350,268" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="295" y="258" text-anchor="middle" font-size="16">acc_*</text>
+<path d="M500,246 L650,246" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="542" y="241" text-anchor="start" font-size="15">status_busy</text>
+<path d="M500,268 L650,268" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="542" y="263" text-anchor="start" font-size="15">status_done</text>
+<path d="M500,290 L650,290" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="542" y="285" text-anchor="start" font-size="15">status_err</text>
+<text x="520" y="126" text-anchor="end" font-size="15">FPGA system</text>
+</svg>

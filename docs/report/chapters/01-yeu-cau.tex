@@ -16,15 +16,15 @@ Các mục tiêu cụ thể:
   \item Chạy được trên board qua JTAG và System Console, không cần Linux.
 \end{itemize}
 
-\subsection{Mô hình mục tiêu}
+\subsection{Ứng dụng mục tiêu}
 \label{sec:deit}
 
-Đề tài lấy softmax trong self-attention của DeiT-Tiny \cite{touvron2021deit} (ảnh $224 \times 224$, ImageNet-1k) làm workload tham chiếu. Mô hình có 12 lớp, mỗi lớp 3 đầu attention, và 197 token, nên mỗi hàng softmax dài $L = 197$ và mỗi đầu có 197 hàng. Một hàng của bộ tăng tốc ứng với một query của một đầu. Với $R_{\max} = 16$, một đầu cần 13 lần chạy (12 lần 16 hàng và một lần 5 hàng), và mỗi lần chạy chỉ chứa hàng của một đầu nên dùng chung một hệ số $K$. Mô hình không dùng attention mask, khớp với phạm vi không có masking; $L = 197 = 24 \cdot 8 + 5$ nên nhóm cuối của mỗi hàng chỉ có 5 lane hợp lệ. Chỉ phép softmax là số nguyên, phần còn lại của mạng giữ FP32 trên host. Độ chính xác toàn mạng chưa được đánh giá.
+Bộ tăng tốc dùng cho phép softmax trong lớp attention của mạng Transformer: mỗi query của một đầu attention cho một hàng điểm số cần chuẩn hoá, và một lần chạy xử lý nhiều hàng dùng chung hệ số $K$. Một ứng dụng điển hình là mạng phân loại ảnh DeiT-Tiny \cite{touvron2021deit}, có 197 token nên mỗi hàng softmax dài $L = 197$; đề tài dùng độ dài này làm ví dụ khi tính độ trễ.
 
 \subsection{Yêu cầu chi tiết}
 \label{sec:req}
 
-Các yêu cầu được chốt ở phiên bản 1.0 của tài liệu yêu cầu và là hợp đồng giao diện giữa các nhóm; Bảng \ref{tab:req} liệt kê các yêu cầu chính cùng mã yêu cầu. Cấu hình mặc định là $P = 8$ lane, $N_{\text{SEG}} = 8$ đoạn PWL, $L_{\max} = 512$, $R_{\max} = 16$, và các tham số này đọc được qua thanh ghi \texttt{HW\_PARAM}.
+Các yêu cầu được chốt ở phiên bản 1.0 của tài liệu yêu cầu; Bảng \ref{tab:req} liệt kê các yêu cầu chính cùng mã yêu cầu. Cấu hình mặc định là $P = 8$ lane, $N_{\text{SEG}} = 8$ đoạn PWL, $L_{\max} = 512$, $R_{\max} = 16$, và các tham số này đọc được qua thanh ghi \texttt{HW\_PARAM}.
 
 \begin{table}[htbp]
 \centering
@@ -51,17 +51,18 @@ VER-01 đến 04 & Kiểm thử & So bit-exact với golden model; danh sách k�
 
 \subsection{Phạm vi}
 
-Đề tài hoàn thành ở mức lõi: thiết kế, kiểm thử bằng mô phỏng, tổng hợp riêng và so sánh với phần mềm. Hệ thống demo cho DE10-Standard đã được viết và biên dịch nhưng không chạy trên board do hết thời gian, nên báo cáo không có số liệu đo trên phần cứng. Báo cáo tập trung vào thiết kế lõi \texttt{smx\_core}, gồm thanh ghi điều khiển, bộ đệm X/Y, bộ điều khiển và datapath. Lớp bao Avalon, hệ thống Platform Designer và script demo do nhóm hiện thực đảm nhiệm; báo cáo mô tả các phần này ở mức giao diện và cấu trúc hệ thống (mục \ref{sec:iface}). Phần kiểm thử lõi do nhóm kiểm thử thực hiện qua cổng \texttt{acc\_*}; kế hoạch và kết quả được trình bày ở Phần 3. Hình \ref{fig:smx-system} cho thấy vị trí của lõi trong hệ thống demo và ranh giới giữa các phần việc.
+Đề tài hoàn thành ở mức lõi: thiết kế, kiểm thử bằng mô phỏng, tổng hợp riêng và so sánh với phần mềm. Hệ thống demo cho DE10-Standard đã được viết và biên dịch nhưng không chạy trên board do hết thời gian, nên báo cáo không có số liệu đo trên phần cứng. Báo cáo tập trung vào thiết kế lõi \texttt{smx\_core}, gồm thanh ghi điều khiển, bộ đệm X/Y, bộ điều khiển và datapath. Lớp bao Avalon, hệ thống Platform Designer và script demo là phần tích hợp hệ thống; báo cáo mô tả các phần này ở mức giao diện và cấu trúc hệ thống (mục \ref{sec:iface}). Phần kiểm thử lõi được thực hiện qua cổng \texttt{acc\_*}; kế hoạch và kết quả được trình bày ở Phần 3. Hình \ref{fig:smx-system} cho thấy vị trí của lõi trong hệ thống demo và ranh giới giữa các phần việc.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.62\textwidth]{smx_system.pdf}
+  \includegraphics[width=0.62\textwidth]{smx_system_compact.pdf}
   \caption{Ranh giới hệ thống: PC, cầu JTAG to Avalon Master, lớp bao \texttt{smx\_avalon} và lõi \texttt{smx\_core}. Phần trong khung nét đứt nằm trên FPGA.}
   \label{fig:smx-system}
 \end{figure}
 
 Đề tài không bao gồm phép nhân ma trận, convolution, LayerNorm, GELU và masking. Hàm sigmoid và GELU chỉ được xem là mở rộng tuỳ chọn sau khi lõi hoàn thành.
 
+\pagebreak
 \subsection{Đóng góp}
 
 Các đóng góp chính của đề tài gồm:
@@ -69,7 +70,7 @@ Các đóng góp chính của đề tài gồm:
   \item Thuật toán softmax thuần số nguyên, không dùng hàm log trong datapath, nhờ đưa hệ số $\log_2 e$ vào $K$ do phần mềm tính sẵn.
   \item Kết hợp IntMax với chuẩn hoá trực tuyến để chỉ cần hai lượt quét và hiệu chỉnh tổng bằng phép dịch.
   \item Tính lại $E$ ở lượt thứ hai từ bộ đệm đầu vào, thay vì lưu kết quả trung gian.
-  \item Golden model bit-exact và đặc tả giao diện, làm cơ sở để các nhóm khác tích hợp và kiểm thử.
+  \item Golden model bit-exact và đặc tả giao diện, làm cơ sở cho việc tích hợp và kiểm thử.
   \item Lõi RTL đã kiểm thử bit-exact với golden model và đạt mục tiêu tần số, tài nguyên sau Fitter.
 \end{enumerate}
 
@@ -77,9 +78,9 @@ Các đóng góp chính của đề tài gồm:
 
 Bảng \ref{tab:summary} tóm tắt các kết quả chính của đề tài ở cấu hình mặc định; chi tiết và điều kiện đo nằm ở các mục được dẫn trong bảng.
 
-\begin{table}[htbp]
+\begin{table}[h!]
 \centering
-\small
+\footnotesize
 \begin{tabular}{lll}
 \toprule
 Hạng mục & Kết quả & Mục \\
@@ -98,7 +99,3 @@ Chạy trên board & Không thực hiện; hệ thống demo đã biên dịch &
 \label{tab:summary}
 \end{table}
 
-\enlargethispage{1\baselineskip}
-\subsection{Cấu trúc báo cáo}
-
-Phần 1 nêu yêu cầu đề tài, Phần 2 mô tả thiết kế, Phần 3 trình bày mô phỏng, tổng hợp và so sánh với phần mềm, Phần 4 là kết luận và hướng phát triển.

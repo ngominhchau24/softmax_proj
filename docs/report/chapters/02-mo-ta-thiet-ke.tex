@@ -19,18 +19,14 @@ Milakov và Gimelshein \cite{milakov2018} đề xuất tính max và tổng mũ 
 \subsubsection{Các hướng tiếp cận và lựa chọn của đề tài}
 \label{sec:choice}
 
-I-BERT \cite{kim2021ibert} đưa toàn bộ suy luận Transformer về số nguyên, dùng đa thức xấp xỉ cho hàm mũ. Softermax \cite{stevens2021softermax} dùng cơ số 2, max nguyên và PWL cho $2^{F}$. I-ViT và Shiftmax \cite{li2023ivit} dùng dịch bit để hiệu chỉnh hệ số. SoftGen \cite{wei2020softgen} là bộ sinh softmax tham số hoá, cho thấy việc đọc lại dữ liệu từ bộ nhớ thay vì lưu trong thanh ghi giữ diện tích không đổi theo độ dài vector. SOLE \cite{wang2025sole} và kiến trúc log-sum-exp \cite{wang2018lse} khảo sát thêm các dạng xấp xỉ khác.
-
-Từ khảo sát, đề tài chọn:
+Cách làm thông thường là tính softmax bằng số thực dấu phẩy động. Một số công trình chuyển sang số nguyên để giảm chi phí phần cứng: I-BERT \cite{kim2021ibert} xấp xỉ hàm mũ bằng đa thức, còn Softermax \cite{stevens2021softermax} và I-ViT \cite{li2023ivit} đổi sang cơ số 2 để dùng phép dịch bit. Đề tài kế thừa hướng cơ số 2 và chọn như sau:
 \begin{itemize}
-  \item Cơ số 2 với hệ số $K = S \cdot \log_2 e$ do phần mềm tính sẵn, nên phần cứng không cần biết $S$ và không cần hàm log.
-  \item IntMax để max lấy trên $\lceil u \rceil$, khiến hiệu chỉnh tổng chỉ là phép dịch.
-  \item PWL 8 đoạn cho $2^{F}$, đủ để sai số xấp xỉ nằm dưới sai số lượng tử hoá đầu ra.
-  \item Một bộ chia tuần tự cho mỗi hàng, mỗi phần tử chỉ một phép nhân.
-  \item Tính lại $E$ ở lượt hai từ bộ đệm đầu vào, thay vì lưu trung gian.
+  \item Dùng cơ số 2 với hệ số $K = S \cdot \log_2 e$ do phần mềm tính sẵn, nên phần cứng không cần hàm log.
+  \item Lấy max là số nguyên (IntMax), nên khi max tăng chỉ cần dịch tổng cũ sang phải.
+  \item Xấp xỉ $2^{F}$ bằng 8 đoạn thẳng, sai số nhỏ hơn sai số làm tròn đầu ra.
+  \item Mỗi hàng chỉ chia một lần, sau đó mỗi phần tử chỉ cần một phép nhân.
+  \item Lượt hai đọc lại đầu vào và tính lại $E$, không cần lưu kết quả trung gian.
 \end{itemize}
-
-Chi tiết từng lựa chọn và nguồn gốc số liệu được ghi trong bảng nguồn của tài liệu thiết kế, trong đó số liệu đo bằng golden model được đánh dấu tách biệt với số liệu ước lượng.
 
 Bảng \ref{tab:choice} đối chiếu softmax thông thường với cách tính trong \texttt{smx}.
 
@@ -158,7 +154,7 @@ Lớp bao \texttt{smx\_avalon} chỉ đổi tên tín hiệu giữa Avalon-MM sl
 
 Hệ thống demo trên DE10-Standard không dùng HPS và gồm ba khối: nguồn clock 50 MHz từ \texttt{CLOCK\_50}, JTAG to Avalon Master Bridge, và \texttt{smx} đặt ở địa chỉ gốc 0, nên offset dùng trong System Console trùng với offset của bản đồ thanh ghi. Ở mức top, nút \texttt{KEY[0]} là reset mức thấp, đi qua một bộ đồng bộ hai tầng để được thả đồng bộ với clock, vì lõi không có bộ đồng bộ reset riêng; ba đèn \texttt{LEDR[2:0]} hiển thị BUSY, DONE và ERR.
 
-Tại thời điểm viết báo cáo, lớp bao, thành phần và hệ thống demo đã được nhóm hiện thực viết và biên dịch thành công bằng Quartus, tạo được tệp \texttt{.sof}. Thiết kế chưa được nạp lên board, và phần gán chân chưa được đối chiếu với tài liệu của Terasic.
+Tại thời điểm viết báo cáo, lớp bao, thành phần và hệ thống demo đã được viết và biên dịch thành công bằng Quartus, tạo được tệp \texttt{.sof}. Thiết kế chưa được nạp lên board, phần gán chân đã được đối chiếu với thiết kế mẫu Golden Top của Terasic.
 
 Bảng \ref{tab:regmap} tóm tắt bản đồ thanh ghi, offset tính theo byte.
 
@@ -189,29 +185,7 @@ Phần mềm thực hiện lần lượt các bước sau: tính $K$ và ghi và
 \subsection{Sơ đồ RTL}
 \label{sec:rtl}
 
-Lõi \texttt{smx\_core} gồm mười khối, thiết kế theo thứ tự phụ thuộc. Mỗi khối có một tài liệu thiết kế riêng, mô tả chức năng, bảng cổng, số học đối chiếu với golden model, sơ đồ cấu trúc, timing và kế hoạch kiểm thử. Bảng \ref{tab:blocks} liệt kê các khối và trạng thái; cả mười khối đã có RTL và testbench tự kiểm, chín khối con đã được tích hợp vào \texttt{smx\_core}. Các sơ đồ dưới đây là sơ đồ cấu trúc của RTL, vẽ từ tài liệu thiết kế của từng khối (\texttt{docs/spec}): mỗi hình ghi các thanh ghi với hậu tố \texttt{\_q}, độ rộng tín hiệu và độ trễ của khối.
-
-\begin{table}[htbp]
-\centering
-\begin{tabular}{clll}
-\toprule
-\# & Khối & Vai trò & Trạng thái \\
-\midrule
-1  & \texttt{smx\_exp2}    & $d \to E$, PWL và dịch & Đã tích hợp \\
-2  & \texttt{smx\_scale}   & $u = q \cdot K$, $c = \lceil u \rceil$ & Đã tích hợp \\
-3  & \texttt{smx\_maxtree} & $M_g$ và cập nhật $M$ & Đã tích hợp \\
-4  & \texttt{smx\_sumacc}  & Cây cộng và tích luỹ có dịch & Đã tích hợp \\
-5  & \texttt{smx\_divider} & $\lfloor 2^{40} / \mathit{sum} \rfloor$ tuần tự & Đã tích hợp \\
-6  & \texttt{smx\_norm}    & $E \cdot \mathit{Rcp}$, làm tròn, bão hoà & Đã tích hợp \\
-7  & \texttt{smx\_buf}     & Bộ đệm nhiều bank, có byte-enable & Đã tích hợp \\
-8  & \texttt{smx\_csr}     & Thanh ghi, START/DONE/ERR & Đã tích hợp \\
-9  & \texttt{smx\_ctrl}    & FSM hàng và lượt & Đã tích hợp \\
-10 & \texttt{smx\_core}    & Nối các khối & Mô phỏng đạt \\
-\bottomrule
-\end{tabular}
-\caption{Danh sách khối và trạng thái thiết kế.}
-\label{tab:blocks}
-\end{table}
+Lõi \texttt{smx\_core} gồm mười khối, thiết kế theo thứ tự phụ thuộc. Mỗi khối có một tài liệu thiết kế riêng, mô tả chức năng, bảng cổng, số học đối chiếu với golden model, sơ đồ cấu trúc, timing và kế hoạch kiểm thử. Cả mười khối đã có RTL và testbench tự kiểm, chín khối con đã được tích hợp vào \texttt{smx\_core}. Các sơ đồ dưới đây là sơ đồ cấu trúc của RTL, vẽ từ tài liệu thiết kế của từng khối (\texttt{docs/spec}): mỗi hình ghi các thanh ghi với hậu tố \texttt{\_q}, độ rộng tín hiệu và độ trễ của khối.
 
 \subsubsection{Sơ đồ khối của \texttt{smx\_core}}
 \label{sec:core}

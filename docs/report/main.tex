@@ -39,7 +39,7 @@
         columns=fullflexible, keepspaces=true, frame=single, framesep=4pt,
         xleftmargin=4pt, xrightmargin=4pt, aboveskip=8pt, belowskip=4pt}
 % Nhật ký của một testcase: chỉ chèn khi file có trong docs/report/logs/
-\newcommand{\smxlog}[2]{\IfFileExists{logs/#1}{\noindent\textit{#2}\lstinputlisting{logs/#1}}{}}
+\newcommand{\smxlog}[2]{\IfFileExists{logs/#1}{\noindent #2\lstinputlisting{logs/#1}}{}}
 \usepackage{titlesec}
 \usepackage{enumitem}
 \newcommand{\wavew}{\textwidth}   % bề rộng của các ảnh dạng sóng ở chương 6
@@ -112,11 +112,11 @@ Môn: Cấu trúc phần cứng cho giải thuật học máy\\[2.5em]
 Nhóm 6\\[0.6em]
 \begin{tabular}{ll}
 \toprule
-Họ và tên & MSSV \\
+Họ và tên & MSHV \\
 \midrule
-Ngô Minh Châu     & 2470212 \\
-Trần Gia Tuấn     & 2470214 \\
+Ngô Minh Châu (nhóm trưởng) & 2470212 \\
 Đặng Phước Tiến   & 2470455 \\
+Trần Gia Tuấn     & 2470214 \\
 \bottomrule
 \end{tabular}\\[2em]
 Giảng viên hướng dẫn: PGS.TS. Trương Quang Vinh\\
