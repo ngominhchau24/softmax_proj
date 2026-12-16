@@ -2,11 +2,11 @@
 
 > Đọc đầu phiên, trước khi bắt đầu việc. Cập nhật file này trong cùng commit khi trạng thái đổi: xong một việc, có quyết định mới, hoặc có việc mới phải chờ. Chỉ ghi trạng thái hiện tại; lịch sử nằm ở `git log` và `docs/PROJECT.md` mục 10.
 
-**Cập nhật lần cuối:** 2026-11-06. A3 đã duyệt và áp dụng; các file trong `docs/spec/` đã đánh số 01–09 theo thứ tự đọc. **Nhánh:** `main` đã fast-forward lên `rtl/smx-core`; mọi nhánh khác đã được gộp. RTL, số học và bản đồ thanh ghi không đổi kể từ commit tích hợp `ea2f8cd`.
+**Cập nhật lần cuối:** 2026-12-16. **Bàn giao cho nhóm:** Chau không tham gia tiếp; mọi việc còn lại cho bản cuối kỳ (báo cáo, slide, quyết định cần chốt) nằm ở **`docs/FINAL-TODO.md`**, đọc file đó trước file này. Không chạy trên board. **Nhánh:** `docs/final-handoff`, tách từ `main` tại `ba52c5c`. RTL, số học và bản đồ thanh ghi không đổi kể từ commit tích hợp `ea2f8cd`.
 
 ## Phiên gần nhất dừng ở đâu
 
-Không có việc nào đang làm dở: mọi thay đổi đã commit và push, không có tác vụ nền. Phiên 2026-11-05 kết thúc sau khi chuyển xong sơ đồ sang kiểu vuông góc. Bước tiếp theo thuộc về Chau: đọc `docs/spec/01-softmax-theory.md`, rồi trả lời các mục A ở dưới. Khi bắt đầu phiên mới, hỏi Chau đã đọc tới đâu và có trả lời nào chưa, đừng tự chuyển sang việc khác.
+Phiên 2026-12-14 đến 12-16: pull 52 commit DV và báo cáo của nhóm; dựng bộ slide cuối kỳ trên claude.ai (mã nguồn ở `docs/slides/`); đo softmax phần mềm (golden model và C) trên workload một layer DeiT-Tiny, script và số đo ở `sw/bench/`; kiểm tĩnh rằng code mô phỏng đủ (không chạy lại); lập `docs/FINAL-TODO.md`. Không còn việc làm dở, không có tác vụ nền. Các bảng "Đang chờ Chau" ở dưới là trạng thái cũ, giữ lại để tra cứu; mục nào còn cần cho bản cuối kỳ đã chuyển vào `FINAL-TODO.md`.
 
 ## Trạng thái
 

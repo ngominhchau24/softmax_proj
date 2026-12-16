@@ -1,0 +1,13 @@
+<section id="system" class="tone" lang="vi">
+<div class="col" style="gap:12px">
+<p class="eyebrow">Thiết kế · Hệ thống</p>
+<h2>Hệ thống demo và giao diện phần mềm</h2>
+</div>
+<img class="fig" src="/_blob/8f1f2580347aedff77470148100177f7" alt="Sơ đồ hệ thống: PC chạy Python và System Console nối qua USB-Blaster tới JTAG to Avalon Master Bridge, qua Avalon-MM 32 bit tới smx_avalon, qua acc_* với read latency 2 tới smx_core; smx_core xuất status_busy, status_done, status_err" style="width:1664px; height:324px">
+<div class="cards">
+<div class="card" style="--i:0"><h3>Bus</h3><p class="text-s">Avalon-MM slave 32 bit, địa chỉ theo word, không burst, read latency 2, byteenable 4 bit</p></div>
+<div class="card" style="--i:1"><h3>Bản đồ nhớ</h3><p class="text-s">CTRL, STATUS, LEN, ROWS, SCALE_K, CYCLE_CNT, HW_PARAM; X_BUF ở 0x2000, Y_BUF ở 0x4000</p></div>
+<div class="card" style="--i:2"><h3>Trình tự</h3><p class="text-s">Ghi X_BUF, LEN, ROWS, SCALE_K → START → chờ DONE → đọc Y_BUF</p></div>
+</div>
+<aside>Trên board, PC điều khiển qua JTAG to Avalon Master Bridge, không cần Linux trên HPS. smx_avalon là lớp bao mỏng, lõi smx_core lộ cổng acc_* với độ trễ đọc 2 chu kỳ. Mỗi lần chạy xử lý tối đa 16 hàng, mỗi hàng tối đa 512 phần tử. Phần mềm chỉ việc ghi dữ liệu và tham số, ghi START, thăm dò bit DONE rồi đọc kết quả. CYCLE_CNT cho biết số chu kỳ thật của lần chạy.</aside>
+</section>

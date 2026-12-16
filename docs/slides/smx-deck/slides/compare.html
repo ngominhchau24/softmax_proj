@@ -1,0 +1,17 @@
+<section id="compare" class="tone" lang="vi">
+<div class="col" style="gap:12px">
+<p class="eyebrow">Thiết kế</p>
+<h2>Softmax thông thường và softmax trong smx</h2>
+</div>
+<table class="t">
+<tr><th style="width:20%">Khía cạnh</th><th style="width:32%">Softmax thông thường</th><th style="width:48%">smx</th></tr>
+<tr><td><b>Kiểu số</b></td><td>float32</td><td class="hl">INT8 vào, UINT8 ra (thang 1/256)</td></tr>
+<tr><td><b>Hàm mũ</b></td><td>expf của thư viện, cơ số e</td><td class="hl">2^u, phần nguyên là phép dịch, phần lẻ là bảng PWL 8 đoạn; K = S·log₂e do host tính</td></tr>
+<tr><td><b>Chống tràn</b></td><td>Một lượt riêng để tìm max</td><td class="hl">IntMax: max nguyên, cập nhật trong lúc cộng tổng</td></tr>
+<tr><td><b>Số lượt quét</b></td><td>3: max, tổng, chuẩn hoá</td><td class="hl">2: max và tổng cùng lượt, rồi chuẩn hoá</td></tr>
+<tr><td><b>Phép chia</b></td><td>Mỗi phần tử một lần</td><td class="hl">Mỗi hàng một lần: Rcp = ⌊2⁴⁰ / sum⌋, sau đó chỉ nhân</td></tr>
+<tr><td><b>Huấn luyện lại</b></td><td>Không cần</td><td class="hl">Không cần (I-BERT, Shiftmax cần fine-tune)</td></tr>
+</table>
+<p class="source">Không có hàm log trong datapath: hệ số log₂e được gộp vào K mà phần mềm ghi vào thanh ghi SCALE_K.</p>
+<aside>Ba cái khó của softmax trong phần cứng: hàm mũ đắt, dải động quá rộng, phép chia đắt. smx giải từng cái. Đổi sang cơ số 2 để phần nguyên số mũ thành phép dịch, phần lẻ dùng bảng tuyến tính từng đoạn 8 đoạn. Max được làm tròn lên số nguyên nên khi max tăng, tổng cũ chỉ cần dịch phải; vì vậy tìm max và cộng tổng gộp được vào một lượt. Phép chia chỉ làm một lần mỗi hàng để lấy nghịch đảo, phần còn lại là phép nhân. Khác I-BERT và Shiftmax, K giữ đúng cơ số e nên không phải huấn luyện lại mô hình.</aside>
+</section>

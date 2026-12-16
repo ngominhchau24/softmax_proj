@@ -1,0 +1,27 @@
+<section id="verify" lang="vi">
+<div class="col" style="gap:12px">
+<p class="eyebrow">Kết quả · Kiểm thử</p>
+<h2>Khớp bit-exact với golden model trên mọi testcase</h2>
+</div>
+<div class="row" style="gap:40px">
+<div class="col stats compact" style="width:440px; gap:20px">
+<div class="stat" style="--i:0"><p class="num">458&#160;837</p><p class="lbl">phép so, 0 sai khác</p></div>
+<div class="stat" style="--i:1"><p class="num">13/13</p><p class="lbl">lỗi cài thử bị bắt</p></div>
+<div class="stat" style="--i:2"><p class="num">5</p><p class="lbl">tổ hợp P, N_SEG đạt</p></div>
+</div>
+<div class="col grow">
+<table class="t">
+<tr><th style="width:22%">Testcase</th><th style="width:78%">Nội dung</th></tr>
+<tr><td><b>sanity</b></td><td>Reset, HW_PARAM, đọc ghi thanh ghi, 9 lần chạy</td></tr>
+<tr><td><b>ver02</b></td><td>Ma trận kịch bản REQ-VER-02, phần đuôi i ≥ L chứa rác</td></tr>
+<tr><td><b>proto</b></td><td>START sai cấu hình, START khi BUSY, ghi khi BUSY</td></tr>
+<tr><td><b>latency</b></td><td>CYCLE_CNT đúng công thức trên 56 cặp (L, R)</td></tr>
+<tr><td><b>reg</b></td><td>16 mẫu byteenable, địa chỉ không định nghĩa</td></tr>
+<tr><td><b>random</b></td><td>120 lần chạy ngẫu nhiên, reset giữa chừng</td></tr>
+<tr><td><b>corner</b></td><td>Cận tổng 2¹⁴ và 2²⁴, max nhảy 254, mọi L từ 1 đến 512</td></tr>
+</table>
+</div>
+</div>
+<p class="source">ModelSim Intel FPGA 10.5b, kiểm qua cổng acc_*, checker giao thức 8 luật gắn bằng bind. Cài lỗi chạy trên Verilator.</p>
+<aside>Phần kiểm thử do Tiến làm, tách khỏi testbench của người thiết kế. Môi trường gồm BFM cho cổng acc_*, scoreboard đọc vector từ golden model, và checker giao thức gắn bằng bind. Bảy testcase phủ danh sách kịch bản tối thiểu trong requirements. Để chứng minh test bắt được lỗi, nhóm cài 13 lỗi vào bản sao RTL, cả 13 đều bị phát hiện. Lỗi thứ 13, mất bit cao nhất của nghịch đảo, chỉ lộ ra khi tổng đúng bằng 2 mũ 14; đó là lý do có test corner.</aside>
+</section>

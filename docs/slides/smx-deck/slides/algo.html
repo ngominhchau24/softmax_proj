@@ -1,0 +1,13 @@
+<section id="algo" lang="vi">
+<div class="col" style="gap:12px">
+<p class="eyebrow">Thiết kế · Thuật toán</p>
+<h2>Hai lượt quét, một phép chia mỗi hàng</h2>
+</div>
+<img class="fig" src="/_blob/7a51ca13de661087b58fa4c632b97663" alt="Luồng số học: X_BUF cho q, u = q·K, khối tìm M và dM, khối E = 2^d với d = u − M, sum = (sum >> dM) + E, Rcp = 2^40 / sum, y = (E·Rcp + 2^31) >> 32, ghi vào Y_BUF" style="width:1500px; height:349px; align-self:center">
+<div class="cards">
+<div class="card" style="--i:0"><h3>Lượt 1</h3><p class="text-s">Theo nhóm P = 8 phần tử: cập nhật max nguyên M và tổng<br>sum = (sum ≫ dM) + Σ E</p></div>
+<div class="card" style="--i:1"><h3>Một phép chia</h3><p class="text-s">Rcp = ⌊2⁴⁰ / sum⌋, 27 bit, bộ chia tuần tự, một lần mỗi hàng</p></div>
+<div class="card" style="--i:2"><h3>Lượt 2</h3><p class="text-s">Tính lại E từ X_BUF, không lưu trung gian:<br>y = min(255, (E·Rcp + 2³¹) ≫ 32)</p></div>
+</div>
+<aside>Đây là luồng số học, khớp bit-exact với golden model Python. Từ q nhân K ra u, lấy trần ra c để tìm max nguyên M. E bằng 2 mũ (u trừ M) tính bằng bảng PWL cộng bộ dịch. Lượt 1 vừa tìm max vừa cộng tổng; khi max tăng dM thì dịch tổng cũ phải dM bit. Hết lượt 1 tính nghịch đảo một lần. Lượt 2 đọc lại X_BUF, tính lại E và nhân với nghịch đảo để ra y. Tính lại E rẻ hơn lưu 512 giá trị trung gian.</aside>
+</section>

@@ -1,0 +1,15 @@
+<section id="motivation" lang="vi">
+<div class="col" style="gap:12px">
+<p class="eyebrow">Bối cảnh</p>
+<h2>Softmax là điểm nghẽn của attention</h2>
+</div>
+<p class="lead" style="width:1500px">Trong mỗi lớp attention, điểm Q·Kᵀ được chuẩn hoá theo hàng bằng softmax rồi mới nhân với V. Mỗi phần tử cần một phép mũ, một phép cộng dồn và một phép chia, và số phần tử tăng theo bình phương độ dài chuỗi.</p>
+<div class="stats">
+<div class="stat" style="--i:0"><p class="num">116&#160;427</p><p class="lbl">phần tử softmax mỗi layer mỗi ảnh DeiT-Tiny (3 head × 197 × 197)</p></div>
+<div class="stat" style="--i:1"><p class="num">≈ 1,4 triệu</p><p class="lbl">phần tử mỗi ảnh, qua 12 layer</p></div>
+<div class="stat" style="--i:2"><p class="num">O(L²)</p><p class="lbl">khối lượng tăng theo bình phương số token L</p></div>
+</div>
+<div class="strip">Các accelerator GEMM tối ưu phép nhân ma trận và để softmax lại cho CPU. Trên GPU, tỉ lệ thời gian của softmax tăng theo độ dài chuỗi (Softermax, BERT-Large). Đề tài làm đúng phần bị bỏ lại này.</div>
+<p class="source">Workload mục tiêu: DeiT-Tiny, L = 197 token, 3 head, 12 layer.</p>
+<aside>Vì sao chọn softmax. Trong Transformer, softmax nằm kẹp giữa hai phép nhân ma trận Q·Kᵀ và A·V. Với DeiT-Tiny, mỗi layer mỗi ảnh có hơn 116 nghìn phần tử cần tính mũ và chuẩn hoá, cả mạng là khoảng 1,4 triệu. Khác với softmax ở lớp phân loại cuối chỉ chạy một lần, softmax trong attention chạy ở mọi layer, mọi head, mọi query. Các nhóm khác làm GEMM; nhóm em làm phần softmax.</aside>
+</section>
