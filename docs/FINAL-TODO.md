@@ -7,7 +7,7 @@
 - **Không chạy trên board.** Không còn thời gian, nên bản cuối kỳ chỉ trình bày kết quả mô phỏng, tổng hợp và so sánh với phần mềm. Hệ thống demo (wrapper Avalon, Platform Designer, `smx_de10.sof`, `smx_demo.tcl`) đã viết và biên dịch, nhưng chưa nạp lên board. Ghi đây là giới hạn của đề tài, không để ô trống.
 - **Kết quả mô phỏng đã có, không cần chạy lại.** Log ModelSim của 7 test DV nằm ở `docs/report/logs/`, ảnh dạng sóng ở `docs/figures/dv_*_modelsim.png`. Code mô phỏng đã đủ: mọi file trong `sim/rtl.f`, `tb.f`, `testcase.f` đều có, mỗi test đều có bộ sinh vector (kiểm tĩnh ngày 2026-12-16). Máy của Chau không đủ để chạy lại mô phỏng.
 - **Số liệu so sánh phần mềm** ở `sw/bench/README.md`. Script chạy lại được, không cần board.
-- **Slide**: https://claude.ai/artifact/X8C4DH2tBfJzZTbiqEni7t (riêng tư, cần Chau chia sẻ), mã nguồn ở `docs/slides/smx-deck/`, mô tả ở `docs/slides/README.md`.
+- **Slide**: nhóm làm **bộ slide chính thức mới, chi tiết hơn** (phần C). Bộ 14 slide trong `docs/slides/` là bản Chau tự làm để đọc và chuẩn bị thuyết trình, không phải bản nộp; dùng làm dàn ý và nguồn số liệu.
 - **RTL, golden model, bản đồ thanh ghi: không đổi.** Không sửa các phần này (`CLAUDE.md`, mục "Vai trò").
 
 ## A. Quyết định cần nhóm chốt trước
@@ -44,21 +44,27 @@
 - [ ] **B6. (Tuỳ chọn) Công suất ước lượng** bằng `quartus_pow` trên kết quả Fitter. Không cần board, nhưng vectorless thì độ tin cậy thấp: ghi rõ là ước lượng của Quartus.
 - [ ] **B7. Build và soát lại.** `cd docs/report && xelatex main.tex` (chạy 2 lần). Máy của Chau thiếu gói LaTeX (`geometry`, `setspace`, `amsmath`, `booktabs`, `listings`, `titlesec`, `enumitem`); trên Fedora cài bằng `sudo dnf install texlive-scheme-medium`, hoặc build trên máy khác hay Overleaf. Sau khi thêm mục mới, kiểm tra lại quy tắc bố cục: mỗi phần bắt đầu trang mới, không có trang gần trống.
 
-## C. Slide (claude.ai hoặc bản .pptx xuất ra)
+## C. Slide thuyết trình chính thức (nhóm làm bộ mới, bản chi tiết)
 
-- [ ] **C1. Bỏ ô chờ liên quan đến board**
-  - `accuracy`: `[kết quả E1, E2]` → theo A2 (bỏ, hoặc ghi "hướng phát triển").
-  - `whyaccel`: "So với Cortex-A9: [chưa đo]. Công suất: [chưa đo]." → ghi là giới hạn, hoặc điền số công suất nếu làm B6.
-  - `demo`: ô "Kết quả trên board" → đổi slide thành "Hệ thống demo đã sẵn sàng": các bước chạy, `smx_de10.sof` đã biên dịch, chưa nạp board. Có thể thêm ảnh dạng sóng ModelSim để minh hoạ một lần chạy.
-  - `status`: đổi thành "Kết luận và hướng phát triển", khớp với B1.
-- [ ] **C2. Thêm slide kết quả và đánh giá chi tiết** (deck hiện 14 slide; với 10–15 phút nên giữ tối đa khoảng 18)
-  - Sai số theo S và N_SEG: bảng ở `docs/spec/01-softmax-theory.md` mục 11.2, hoặc mục `sec:err` của báo cáo.
-  - Một ảnh dạng sóng ModelSim, ví dụ `docs/figures/dv_sanity_run_modelsim.png` hoặc `dv_latency_cycle_cnt_modelsim.png`.
-  - Bảng 13 lỗi cài thử và test phát hiện (`03-mo-phong.tex`, bảng `tab:dv-mutation`).
-  - So với I-BERT, Shiftmax, Softermax (theory mục 13).
-  - Phân tích độ trễ: 2⌈L/P⌉ + 54, phần cố định 54 chu kỳ chiếm khoảng một nửa ở L = 197; quét P (bảng `tab:sweep`).
-- [ ] **C3. Đồng bộ slide với báo cáo** sau khi làm B: cùng số liệu, cùng cách gọi tên.
-- Quy định trình bày: font tiêu đề có chân, font nội dung không chân. Deck đang dùng Noto Serif và Be Vietnam Pro, giữ nguyên khi sửa hoặc xuất .pptx.
+Bộ 14 slide của Chau (`docs/slides/`, mô tả ở `docs/slides/README.md`) chỉ để Chau đọc và chuẩn bị nói, **không sửa thành bản nộp**. Nhóm làm một bộ mới, chi tiết hơn, có đủ kết quả và đánh giá. Có thể lấy dàn ý, số liệu và ghi chú thuyết trình (thẻ `<aside>` cuối mỗi file slide) từ bộ của Chau.
+
+**Yêu cầu chung**
+- [ ] Font tiêu đề có chân, font nội dung không chân, có đủ dấu tiếng Việt (bộ của Chau dùng Noto Serif và Be Vietnam Pro).
+- [ ] Không để ô chờ kết quả board. Board, test mức bus Avalon, E1, E2, công suất ghi rõ là giới hạn hoặc hướng phát triển.
+- [ ] Mọi số liệu khớp với báo cáo sau khi làm phần B, và có nguồn (bảng D).
+- [ ] Thời lượng: hỏi lại quy định của môn; bộ của Chau nhắm 10–15 phút với 14 slide.
+
+**Dàn ý đề xuất** (mỗi dòng một hoặc vài slide)
+- [ ] **C1. Bìa**: tên đề tài như báo cáo, nhóm 6, ba thành viên, PGS.TS. Trương Quang Vinh.
+- [ ] **C2. Bối cảnh và mục tiêu**: softmax trong attention và vì sao là điểm nghẽn (survey mục 2); workload DeiT-Tiny theo A2 (`02-target-workload.md` mục 2–3); bảng yêu cầu chính (báo cáo `tab:req`); phạm vi và phân công.
+- [ ] **C3. Nguyên lý số học**: bảng softmax thông thường so với smx (slide `compare` của Chau); cơ số 2 và hệ số K; IntMax và online normalization; PWL 8 đoạn cho 2^F; một phép chia mỗi hàng; lượt 2 tính lại E. Nên có một ví dụ số chạy tay, lấy từ `docs/spec/01-softmax-theory.md` mục 10.
+- [ ] **C4. Kiến trúc**: sơ đồ hệ thống, `smx_core`, FSM, và ba khối datapath chính `smx_maxtree`, `smx_exp2`, `smx_sumacc` (`docs/figures/*.pdf`, nguồn SVG ở `docs/spec/fig/`); giao diện và bản đồ thanh ghi; độ trễ 2⌈L/P⌉ + 54 và phần cố định 54 chu kỳ.
+- [ ] **C5. Độ chính xác**: bảng sai số theo S và N_SEG (theory mục 11.2), lý do chọn N_SEG = 8, giới hạn của thang 1/256 (theory mục 11.3).
+- [ ] **C6. Kiểm thử**: môi trường DV (BFM, scoreboard, checker 8 luật gắn bằng `bind`); 7 testcase và kết quả (`tab:dv-tests`, `tab:dv-results`); quét 5 tổ hợp P/N_SEG; 13/13 lỗi cài thử (`tab:dv-mutation`); 1–2 ảnh dạng sóng ModelSim (`docs/figures/dv_*_modelsim.png`); truy vết yêu cầu (`tab:dv-trace`).
+- [ ] **C7. Tổng hợp**: tài nguyên và Fmax so với mục tiêu (`tab:synth`), quét P (`docs/figures/sweep_p.pdf`), tài nguyên từng khối (`tab:blk-res`).
+- [ ] **C8. So sánh và đánh giá**: so với phần mềm (`sw/bench/README.md`: cùng số chu kỳ và thời gian tuyệt đối, nêu cả hai chiều); lý do làm accelerator; so với I-BERT, Shiftmax, Softermax (theory mục 13); bảng mục tiêu so với kết quả đạt được.
+- [ ] **C9. Hệ thống demo và giới hạn**: JTAG to Avalon Master Bridge, `smx_avalon`, clock 50 MHz, đã biên dịch nhưng chưa chạy trên board; các giới hạn còn lại.
+- [ ] **C10. Kết luận và hướng phát triển**: khớp với B1.
 
 ## D. Số liệu tham chiếu (P = 8, N_SEG = 8 nếu không ghi khác)
 

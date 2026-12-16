@@ -15,7 +15,7 @@ BTL môn Cấu trúc phần cứng cho giải thuật học máy (nhóm 6), hạ
 | Wrapper Avalon, Platform Designer, System Console | Đã viết và biên dịch trên nhánh `quartus/de10-project` (chưa merge vào `main`), **chưa chạy trên board**. |
 | Verification chính thức | **Xong ở mức lõi.** 7 test DV và checker giao thức trong `tb/dv/`, chạy bằng `make dv`; PASS trên ModelSim ở P và N_SEG = 4/8/16. Mức bus Avalon chưa có test. Chi tiết: `tb/dv/README.md`. |
 | Báo cáo | Bản LaTeX trong `docs/report/` là báo cáo tiến độ, đã có kết quả kiểm thử, log và dạng sóng ModelSim. Việc để thành bản cuối kỳ: `docs/FINAL-TODO.md` phần B. |
-| Slide | Deck 14 slide trên claude.ai, mã nguồn ở `docs/slides/`. Việc còn lại: `docs/FINAL-TODO.md` phần C. |
+| Slide | Bộ slide chính thức: **nhóm làm mới**, theo `docs/FINAL-TODO.md` phần C. `docs/slides/` là bản Chau dùng để chuẩn bị thuyết trình, chỉ để tham khảo. |
 | So sánh với phần mềm | Script và số đo ở `sw/bench/` (golden model và C, một layer DeiT-Tiny). |
 
 Trạng thái chi tiết, việc đang chờ và việc kế tiếp: **`docs/PROGRESS.md`** (đọc file này đầu tiên).

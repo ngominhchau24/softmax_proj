@@ -6,7 +6,7 @@
 
 ## Phiên gần nhất dừng ở đâu
 
-Phiên 2026-12-14 đến 12-16: pull 52 commit DV và báo cáo của nhóm; dựng bộ slide cuối kỳ trên claude.ai (mã nguồn ở `docs/slides/`); đo softmax phần mềm (golden model và C) trên workload một layer DeiT-Tiny, script và số đo ở `sw/bench/`; kiểm tĩnh rằng code mô phỏng đủ (không chạy lại); lập `docs/FINAL-TODO.md`. Không còn việc làm dở, không có tác vụ nền. Các bảng "Đang chờ Chau" ở dưới là trạng thái cũ, giữ lại để tra cứu; mục nào còn cần cho bản cuối kỳ đã chuyển vào `FINAL-TODO.md`.
+Phiên 2026-12-14 đến 12-16: pull 52 commit DV và báo cáo của nhóm; dựng bộ slide Chau dùng để chuẩn bị thuyết trình (mã nguồn ở `docs/slides/`; bộ slide nộp do nhóm làm mới, `FINAL-TODO.md` phần C); đo softmax phần mềm (golden model và C) trên workload một layer DeiT-Tiny, script và số đo ở `sw/bench/`; kiểm tĩnh rằng code mô phỏng đủ (không chạy lại); lập `docs/FINAL-TODO.md`. Không còn việc làm dở, không có tác vụ nền. Các bảng "Đang chờ Chau" ở dưới là trạng thái cũ, giữ lại để tra cứu; mục nào còn cần cho bản cuối kỳ đã chuyển vào `FINAL-TODO.md`.
 
 ## Trạng thái
 
