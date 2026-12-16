@@ -1,6 +1,6 @@
 \section{Mô phỏng thiết kế}
 
-Phần này trình bày kế hoạch kiểm thử lõi, môi trường và bộ testcase của nhóm kiểm thử, kết quả mô phỏng, rồi đến kết quả tổng hợp trên FPGA.
+Phần này trình bày kế hoạch kiểm thử lõi, môi trường và bộ testcase của nhóm kiểm thử, kết quả mô phỏng, rồi đến kết quả tổng hợp trên FPGA và so sánh với phần mềm.
 
 \subsection{Golden model làm chuẩn so sánh}
 
@@ -343,7 +343,7 @@ Cách chạy & Thời gian/hàng & Chu kỳ/hàng & \texttt{smx} nhanh hơn \\
 Golden model, số nguyên (Python) & 470--480 µs & $\approx$ 1,4 triệu & $\approx$ 460 lần \\
 Golden model, float64 (numpy) & 15,3--15,5 µs & $\approx$ 45\,000 & $\approx$ 15 lần \\
 C \texttt{-O2}, vô hướng & 0,90--0,98 µs & $\approx$ 3\,000 & $\approx$ 1 lần \\
-C \texttt{-O3 -march=native -ffast-math} (AVX-512) & 0,14--0,23 µs & $\approx$ 460--770 & chậm hơn 4,5--7 lần \\
+C \texttt{-O3}, AVX-512 & 0,14--0,23 µs & $\approx$ 460--770 & chậm hơn 4,5--7 lần \\
 \bottomrule
 \end{tabular}
 \caption{Thời gian một hàng softmax $L = 197$ của \texttt{smx} và phần mềm.}
