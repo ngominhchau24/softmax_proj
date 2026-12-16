@@ -192,7 +192,7 @@ IF-08 & Địa chỉ không định nghĩa đọc 0, ghi bị bỏ qua & \texttt
 IF-09 & Truy cập khi BUSY & \texttt{proto} & Đạt \\
 PRF-03 & Độ trễ mỗi hàng $\le 2\lceil L/P \rceil + 64$ & \texttt{latency} & Đạt \\
 ARI-05, 06 & Cận của tổng, độ rộng của $\mathit{Rcp}$ & \texttt{corner} & Đạt \\
-IF-01, 02, 11 & Bus Avalon-MM, khai báo component & chưa có test mức bus & [Chưa đo] \\
+IF-01, 02, 11 & Bus Avalon-MM, khai báo component & chưa có test mức bus & Không thực hiện \\
 \bottomrule
 \end{tabular}
 \caption{Truy vết yêu cầu sang testcase.}
@@ -297,7 +297,7 @@ Bảng \ref{tab:sweep} ghi kết quả khi đổi số lane $P$ với $N_{\text{
 \toprule
 $P$ & ALM & ALUT & Thanh ghi & M10K & DSP & Fmax, seed 1 / 2 / 3 (MHz) & Chu kỳ/hàng \\
 \midrule
-4  &    645 &    991 &    860 & 18 & 12 & 148,81 / [Chưa đo] / [Chưa đo] & 310 \\
+4  &    645 &    991 &    860 & 18 & 12 & 148,81 / 148,24 / 138,03 & 310 \\
 8  & 1\,035 & 1\,681 & 1\,211 & 21 & 24 & 122,09 / 129,87 / 134,41 & 182 \\
 16 & 1\,821 & 2\,994 & 2\,011 & 33 & 48 & 108,57 / 112,94 / 107,83 & 118 \\
 \bottomrule
@@ -321,6 +321,37 @@ Việc quét $N_{\text{SEG}} \in \{4, 16\}$ qua Fitter chưa được thực hi�
 
 Mục tiêu tần số 100 MHz đạt ở mọi lần chạy, sát nhất là 107,83 MHz ở $P = 16$. Mục tiêu tài nguyên của môn học, tổng ALUT và DSP trên 1000, đạt ở cả ba giá trị $P$; sát nhất là $P = 4$ với 991 ALUT và 12 DSP. Tăng $P$ gấp đôi làm số ALUT tăng khoảng 1,7 đến 1,8 lần và giảm gần một nửa số chu kỳ của hai lượt quét, nhưng phần cố định 54 chu kỳ mỗi hàng không đổi, nên lợi ích về độ trễ giảm dần với hàng ngắn.
 
-Kết quả có hai giới hạn. Thứ nhất, Fmax chỉ phản ánh các đường từ thanh ghi tới thanh ghi, vì tệp ràng buộc chỉ khai báo clock; các cổng \texttt{acc\_*} và \texttt{rst\_n} chưa được ràng buộc. Thứ hai, Fmax giữa các seed chênh nhau tới khoảng 10\% ở $P = 8$, nên mọi so sánh giữa hai phương án phải dựa trên nhiều seed; riêng $P = 4$ mới có một seed.
+Kết quả có hai giới hạn. Thứ nhất, Fmax chỉ phản ánh các đường từ thanh ghi tới thanh ghi, vì tệp ràng buộc chỉ khai báo clock; các cổng \texttt{acc\_*} và \texttt{rst\_n} chưa được ràng buộc. Thứ hai, Fmax giữa các seed chênh nhau tới khoảng 10\% ở $P = 8$, nên mọi so sánh giữa hai phương án phải dựa trên nhiều seed.
 
-Số liệu về sai số của thuật toán đo bằng golden model và đã nêu ở mục \ref{sec:err}. Hệ thống demo gồm JTAG to Avalon Master Bridge và \texttt{smx} đã biên dịch thành công cho DE10-Standard với clock 50 MHz. Tài nguyên và timing của toàn hệ thống chưa được ghi lại, và thiết kế chưa chạy trên board, nên các số liệu đó để là [Chưa đo].
+Số liệu về sai số của thuật toán đo bằng golden model và đã nêu ở mục \ref{sec:err}. Hệ thống demo gồm JTAG to Avalon Master Bridge và \texttt{smx} đã biên dịch thành công cho DE10-Standard với clock 50 MHz. Thiết kế chưa chạy trên board, và tài nguyên, timing của toàn hệ thống không được ghi lại.
+
+\subsection{So sánh với phần mềm}
+\label{sec:sw}
+
+\subsubsection{Điều kiện đo}
+
+Workload là một lớp DeiT-Tiny: 591 hàng, mỗi hàng $L = 197$, dữ liệu INT8 ngẫu nhiên, $S = 0{,}0625$. Phần mềm chạy một luồng trên Intel Core i5-1135G7 (xung đo được khoảng 2,9 đến 3,3 GHz), lấy lần nhanh nhất; số chu kỳ CPU được ước lượng từ xung đo được. Số của \texttt{smx} lấy từ công thức $\texttt{CYCLE\_CNT} = R \cdot (2\lceil L/P \rceil + 54) + 1$ đã đối chiếu bằng mô phỏng, ở 100 MHz, không phải đo trên board. Script đo nằm ở \texttt{sw/bench}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{5.6cm}lll}
+\toprule
+Cách chạy & Thời gian/hàng & Chu kỳ/hàng & \texttt{smx} nhanh hơn \\
+\midrule
+\texttt{smx}, $P = 8$, 100 MHz & 1,04 µs & 104 & --- \\
+Golden model, số nguyên (Python) & 470--480 µs & $\approx$ 1,4 triệu & $\approx$ 460 lần \\
+Golden model, float64 (numpy) & 15,3--15,5 µs & $\approx$ 45\,000 & $\approx$ 15 lần \\
+C \texttt{-O2}, vô hướng & 0,90--0,98 µs & $\approx$ 3\,000 & $\approx$ 1 lần \\
+C \texttt{-O3 -march=native -ffast-math} (AVX-512) & 0,14--0,23 µs & $\approx$ 460--770 & chậm hơn 4,5--7 lần \\
+\bottomrule
+\end{tabular}
+\caption{Thời gian một hàng softmax $L = 197$ của \texttt{smx} và phần mềm.}
+\label{tab:sw}
+\end{table}
+
+\subsubsection{Đánh giá}
+
+Xét số chu kỳ, \texttt{smx} cần ít hơn mọi cách chạy phần mềm, từ khoảng 4,5 đến 13\,000 lần. Xét thời gian tuyệt đối, \texttt{smx} nhanh hơn golden model khoảng 460 lần và softmax float64 của numpy khoảng 15 lần, nhưng chỉ ngang mã C thường và chậm hơn mã C vector hoá, vì CPU chạy ở xung cao hơn FPGA khoảng 30 lần. Con số 460 lần bị phóng đại do Python thông dịch, nên mốc nên dùng là 15 lần.
+
+Lý do làm bộ tăng tốc là: xử lý 8 phần tử mỗi chu kỳ; tài nguyên nhỏ (1\,681 ALUT và 24 DSP so với một nhân CPU); và có thể đặt cạnh khối nhân ma trận INT8 trong cùng pipeline attention. Phép đo có giới hạn: đây là micro-benchmark trên một máy tính xách tay; công suất và so sánh với Cortex-A9 trên cùng chip chưa được đo.

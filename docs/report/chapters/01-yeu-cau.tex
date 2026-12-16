@@ -16,6 +16,11 @@ Các mục tiêu cụ thể:
   \item Chạy được trên board qua JTAG và System Console, không cần Linux.
 \end{itemize}
 
+\subsection{Mô hình mục tiêu}
+\label{sec:deit}
+
+Đề tài lấy softmax trong self-attention của DeiT-Tiny \cite{touvron2021deit} (ảnh $224 \times 224$, ImageNet-1k) làm workload tham chiếu. Mô hình có 12 lớp, mỗi lớp 3 đầu attention, và 197 token, nên mỗi hàng softmax dài $L = 197$ và mỗi đầu có 197 hàng. Một hàng của bộ tăng tốc ứng với một query của một đầu. Với $R_{\max} = 16$, một đầu cần 13 lần chạy (12 lần 16 hàng và một lần 5 hàng), và mỗi lần chạy chỉ chứa hàng của một đầu nên dùng chung một hệ số $K$. Mô hình không dùng attention mask, khớp với phạm vi không có masking; $L = 197 = 24 \cdot 8 + 5$ nên nhóm cuối của mỗi hàng chỉ có 5 lane hợp lệ. Chỉ phép softmax là số nguyên, phần còn lại của mạng giữ FP32 trên host. Độ chính xác toàn mạng chưa được đánh giá.
+
 \subsection{Yêu cầu chi tiết}
 \label{sec:req}
 
@@ -23,7 +28,7 @@ Các yêu cầu được chốt ở phiên bản 1.0 của tài liệu yêu cầ
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
 \begin{tabular}{p{2.0cm}p{5.2cm}p{6.6cm}}
 \toprule
 Mã & Yêu cầu & Chỉ tiêu \\
@@ -46,11 +51,11 @@ VER-01 đến 04 & Kiểm thử & So bit-exact với golden model; danh sách k�
 
 \subsection{Phạm vi}
 
-Đây là báo cáo tiến độ ở mốc 50\% của đề tài: lõi đã được thiết kế, kiểm thử bằng mô phỏng và tổng hợp riêng. Tích hợp hệ thống, chạy trên board và đánh giá trên mô hình mục tiêu thuộc giai đoạn còn lại; các ô ghi [Chưa đo] sẽ được bổ sung khi đó. Báo cáo tập trung vào thiết kế lõi \texttt{smx\_core}, gồm thanh ghi điều khiển, bộ đệm X/Y, bộ điều khiển và datapath. Lớp bao Avalon, hệ thống Platform Designer và script demo do nhóm hiện thực đảm nhiệm; báo cáo mô tả các phần này ở mức giao diện và cấu trúc hệ thống (mục \ref{sec:iface}). Phần kiểm thử lõi do nhóm kiểm thử thực hiện qua cổng \texttt{acc\_*}; kế hoạch và kết quả được trình bày ở Phần 3. Hình \ref{fig:smx-system} cho thấy vị trí của lõi trong hệ thống demo và ranh giới giữa các phần việc.
+Đề tài hoàn thành ở mức lõi: thiết kế, kiểm thử bằng mô phỏng, tổng hợp riêng và so sánh với phần mềm. Hệ thống demo cho DE10-Standard đã được viết và biên dịch nhưng không chạy trên board do hết thời gian, nên báo cáo không có số liệu đo trên phần cứng. Báo cáo tập trung vào thiết kế lõi \texttt{smx\_core}, gồm thanh ghi điều khiển, bộ đệm X/Y, bộ điều khiển và datapath. Lớp bao Avalon, hệ thống Platform Designer và script demo do nhóm hiện thực đảm nhiệm; báo cáo mô tả các phần này ở mức giao diện và cấu trúc hệ thống (mục \ref{sec:iface}). Phần kiểm thử lõi do nhóm kiểm thử thực hiện qua cổng \texttt{acc\_*}; kế hoạch và kết quả được trình bày ở Phần 3. Hình \ref{fig:smx-system} cho thấy vị trí của lõi trong hệ thống demo và ranh giới giữa các phần việc.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.84\textwidth]{smx_system.pdf}
+  \includegraphics[width=0.62\textwidth]{smx_system.pdf}
   \caption{Ranh giới hệ thống: PC, cầu JTAG to Avalon Master, lớp bao \texttt{smx\_avalon} và lõi \texttt{smx\_core}. Phần trong khung nét đứt nằm trên FPGA.}
   \label{fig:smx-system}
 \end{figure}
@@ -85,13 +90,15 @@ Tài nguyên sau Fitter & 1\,681 ALUT, 24 DSP, 21 khối M10K & \ref{sec:synth} 
 Tần số tối đa & 122 đến 134 MHz qua ba seed & \ref{sec:synth} \\
 Độ trễ một hàng, $L = 512$ & 182 chu kỳ & \ref{sec:sim-res}, \ref{sec:synth} \\
 Kiểm thử lõi & 7 testcase, 458\,837 phép so, khớp bit-exact & \ref{sec:sim-res} \\
-Chạy trên board & [Chưa đo] & \ref{sec:plan} \\
+So với phần mềm & nhanh hơn numpy float64 $\approx$ 15 lần & \ref{sec:sw} \\
+Chạy trên board & Không thực hiện; hệ thống demo đã biên dịch & \ref{sec:plan} \\
 \bottomrule
 \end{tabular}
 \caption{Tóm tắt kết quả chính ở cấu hình mặc định.}
 \label{tab:summary}
 \end{table}
 
+\enlargethispage{1\baselineskip}
 \subsection{Cấu trúc báo cáo}
 
-Báo cáo gồm ba phần theo yêu cầu và một phần về tình hình thực hiện. Phần 1 là phần này. Phần 2 mô tả thiết kế: mục \ref{sec:principle} trình bày nguyên lý hoạt động và mục \ref{sec:rtl} trình bày sơ đồ RTL của lõi và của từng khối. Phần 3 trình bày kiểm thử bằng mô phỏng và kết quả tổng hợp. Phần 4 nêu tình hình thực hiện và kế hoạch cho giai đoạn còn lại.
+Phần 1 nêu yêu cầu đề tài, Phần 2 mô tả thiết kế, Phần 3 trình bày mô phỏng, tổng hợp và so sánh với phần mềm, Phần 4 là kết luận và hướng phát triển.
