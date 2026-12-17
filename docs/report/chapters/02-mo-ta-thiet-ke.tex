@@ -43,20 +43,76 @@ Các công thức dưới đây khớp với golden model \texttt{model/softmax\
 \end{equation}
 là số nguyên không dấu 16 bit (UQ0.16), được phần mềm tính và ghi vào thanh ghi \texttt{SCALE\_K}. Ràng buộc $0 < S < 0{,}693$ để $K$ vừa 16 bit.
 
-\subsubsection{Số mũ cơ số 2}
+\subsubsection{Số mũ cơ số 2 và xấp xỉ PWL}
 \label{sec:exp}
 
-Với $u_k = q_k \cdot K$ (25 bit, Q8.16) và $c_k = \lceil u_k / 2^{16} \rceil$ (9 bit có dấu), hàm $E(d)$ với $d \le 0$ được tính như sau. Đặt $I = d \gg 16$, $F = d \,\&\, \text{0xFFFF}$, chỉ số đoạn $\mathit{idx} = F \gg 13$ và phần dư $r = F \,\&\, \text{0x1FFF}$ với $N_{\text{SEG}} = 8$. Khi đó
+\noindent\textbf{Tách số mũ thành phần nguyên và phần lẻ.} Sau khi trừ giá trị lớn nhất, mọi số mũ đều không dương: $d = u - M \cdot 2^{16} \le 0$, với $u_k = q_k \cdot K$ (25 bit, Q8.16) và $M$ là giá trị lớn nhất của $c_k = \lceil u_k / 2^{16} \rceil$ (9 bit có dấu). Viết $d / 2^{16} = I + F / 2^{16}$, trong đó $I = d \gg 16$ là phần nguyên (số nguyên không dương) và $F = d \,\&\, \text{0xFFFF}$ là phần lẻ, $0 \le F < 2^{16}$. Khi đó
+\begin{equation}
+  2^{d/2^{16}} = 2^{I} \cdot 2^{F/2^{16}}.
+\end{equation}
+Thừa số $2^{I}$ chỉ là phép dịch phải $-I$ bit, rất rẻ trong phần cứng. Phần khó là $2^{f}$ với $f = F / 2^{16} \in [0, 1)$, vì phần cứng không có hàm mũ. Đề tài xấp xỉ $2^{f}$ bằng hàm tuyến tính từng đoạn (PWL, piecewise linear).
+
+\noindent\textbf{Xấp xỉ PWL.} Đoạn $[0, 1)$ được chia thành $N = N_{\text{SEG}}$ đoạn bằng nhau; trong đoạn $i$, tức $f \in [i/N, (i+1)/N)$, đường cong $2^{f}$ được thay bằng dây cung nối hai đầu đoạn. Các giá trị được biểu diễn bằng số nguyên UQ1.15, nghĩa là giá trị 1,0 ứng với $2^{15}$. Dây cung của đoạn $i$ được mô tả bởi giá trị đầu đoạn $C[i]$ và độ tăng $\tilde{M}[i]$ của cả đoạn:
+\begin{align}
+  C[i] &= \operatorname{round}\left(2^{i/N} \cdot 2^{15}\right), \\
+  \tilde{M}[i] &= \operatorname{round}\left(\left(2^{(i+1)/N} - 2^{i/N}\right) \cdot 2^{15}\right), \qquad i = 0, \dots, N-1.
+\end{align}
+Với $N = 8$, chỉ số đoạn là ba bit cao của $F$ và vị trí trong đoạn là 13 bit thấp: $\mathit{idx} = F \gg 13$ và $r = F \,\&\, \text{0x1FFF}$, $0 \le r < 2^{13}$. Tỉ lệ $r / 2^{13}$ cho biết điểm đang xét nằm ở đâu trong đoạn, nên nội suy tuyến tính cho
 \begin{align}
   E_0 &= C[\mathit{idx}] + \left((\tilde{M}[\mathit{idx}] \cdot r) \gg 13\right), \\
   E   &= \begin{cases} 0, & -I > 15, \\ E_0 \gg (-I), & \text{ngược lại,} \end{cases}
 \end{align}
-trong đó $E_0$ là số UQ1.15 rộng 16 bit. Hai bảng hệ số của xấp xỉ tuyến tính từng đoạn được định nghĩa bởi
-\begin{align}
-  C[i] &= \operatorname{round}\left(2^{i/N} \cdot 2^{15}\right), \\
-  \tilde{M}[i] &= \operatorname{round}\left(\left(2^{(i+1)/N} - 2^{i/N}\right) \cdot 2^{15}\right),
-\end{align}
-với $N = N_{\text{SEG}}$ và $i = 0, \dots, N-1$. Hai bảng này được sinh bằng lệnh \texttt{python3 model/softmax\_ref.py --gen-pwl 8}, không sửa tay.
+trong đó $E_0$ là số UQ1.15 rộng 16 bit và $E$ là giá trị $2^{d/2^{16}}$ ở cùng dạng. Khi $-I > 15$ kết quả được ép về 0, vì khi đó $E$ nhỏ hơn một đơn vị cuối của UQ1.15. Bảng \ref{tab:pwl} là hai bảng hệ số ở $N = 8$, sinh bằng lệnh \texttt{python3 model/softmax\_ref.py --gen-pwl 8}, không sửa tay.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+$i$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+\midrule
+$C[i]$        & 32\,768 & 35\,734 & 38\,968 & 42\,495 & 46\,341 & 50\,535 & 55\,109 & 60\,097 \\
+$\tilde{M}[i]$ & 2\,966 & 3\,234 & 3\,527 & 3\,846 & 4\,194 & 4\,574 & 4\,988 & 5\,439 \\
+\bottomrule
+\end{tabular}
+\caption{Bảng hệ số PWL ở $N_{\text{SEG}} = 8$, UQ1.15.}
+\label{tab:pwl}
+\end{table}
+
+Sai số tương đối lớn nhất của $E_0$ so với $2^{f}$ là 0,376\%, 0,094\% và 0,025\% khi $N = 4$, 8 và 16. Số đoạn càng nhiều thì bảng càng lớn nhưng sai số giảm theo bình phương số đoạn; ở $N = 8$ sai số đã thấp hơn sai số làm tròn của đầu ra UINT8 (mục \ref{sec:err}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{pwl_exp2.pdf}
+  \caption{Xấp xỉ PWL của $2^{f}$. Bên trái: đường cong chia thành 8 đoạn bằng nhau; đoạn 2 và điểm đỏ là ví dụ ở dưới. Ở độ phân giải của hình, các dây cung trùng với đường cong, nên sai lệch được vẽ ở bên phải: sai số tương đối của $E_0$ bằng 0 ở đầu mỗi đoạn, lớn nhất ở giữa đoạn, và nhỏ dần theo số đoạn.}
+  \label{fig:pwl}
+\end{figure}
+
+\noindent\textbf{Ví dụ.} Lấy $d = -108\,032$, tức $d / 2^{16} \approx -1{,}648$. Khi đó $I = -2$ và $F = \text{0x5A00} = 23\,040$, nên $\mathit{idx} = 2$ và $r = 6\,656$. Tra bảng, $C[2] = 38\,968$ và $\tilde{M}[2] = 3\,527$. Tích $\tilde{M}[2] \cdot r = 23\,475\,712$, dịch phải 13 bit được 2\,865, nên $E_0 = 38\,968 + 2\,865 = 41\,833$ (giá trị đúng của $2^{f} \cdot 2^{15}$ là 41\,810, lệch 0,055\%). Cuối cùng $E = 41\,833 \gg 2 = 10\,458$, đúng bằng giá trị của golden model; giá trị đúng của $2^{d/2^{16}} \cdot 2^{15}$ là 10\,452,5.
+
+\noindent\textbf{Ánh xạ sang phần cứng.} Mỗi bước của công thức trở thành một mạch đơn giản trong \texttt{smx\_exp2} (Bảng \ref{tab:pwl-hw}). Điểm mấu chốt là $M \cdot 2^{16}$ có 16 bit thấp bằng 0, nên phép trừ $d = u - M \cdot 2^{16}$ không làm thay đổi 16 bit thấp: $F$ chính là 16 bit thấp của $u$ và việc tách $\mathit{idx}$, $r$ chỉ là chia bit, không tốn logic. Lượng dịch $s = -I = M - u[24{:}16]$ chỉ cần một phép trừ 9 bit và không cần đổi dấu.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{2.7cm}p{4.6cm}p{6.2cm}}
+\toprule
+Bước & Phép toán & Mạch trong RTL \\
+\midrule
+Tách $F$ và $s$ & $F = u[15{:}0]$; $s = M - u[24{:}16]$ & Phép trừ 9 bit; $F$ lấy thẳng từ $u$ \\
+Chọn đoạn & $\mathit{idx} = u[15{:}13]$, $r = u[12{:}0]$ & Chia bit, không tốn logic \\
+Tra hệ số & $C[\mathit{idx}]$, $\tilde{M}[\mathit{idx}]$ & ROM 8 phần tử xây bằng LUT, không dùng bộ nhớ khối; bit 15 của $C$ luôn bằng 1 nên được bỏ \\
+Nội suy & $\tilde{M}[\mathit{idx}] \cdot r$ & Một bộ nhân không dấu $13 \times 13$ (1 khối DSP); lấy 13 bit cao, phép dịch $\gg 13$ chỉ là cắt bỏ, không làm tròn \\
+Cộng & $E_0 = C + \text{tích đã dịch}$ & Bộ cộng 16 bit, không có nhớ ra \\
+Dịch & $E = E_0 \gg s$ & Dịch phải 4 bit; $s > 15$ hoặc lane không hợp lệ thì ngõ ra bằng 0 \\
+\bottomrule
+\end{tabular}
+\caption{Ánh xạ từng bước của $E(d)$ sang phần cứng ở $N_{\text{SEG}} = 8$.}
+\label{tab:pwl-hw}
+\end{table}
+
+Ba tầng pipeline chia việc như sau: tầng 1 tách bit, tra bảng và tính $s$, rồi đặt thanh ghi ở ngõ vào bộ nhân; tầng 2 là bộ nhân; tầng 3 là bộ cộng và dịch. Độ trễ của khối là 3 chu kỳ, và khối được nhân bản $P$ lần để xử lý $P$ phần tử mỗi chu kỳ (Hình \ref{fig:blk-exp2}). Khi $N_{\text{SEG}}$ đổi giữa 4, 8 và 16, chỉ có độ rộng $r$ (14, 13, 12 bit), kích thước ROM và độ rộng bộ nhân thay đổi theo; cấu trúc không đổi.
 
 \subsubsection{Lượt 1: chuẩn hoá trực tuyến với IntMax}
 \label{sec:pass1}
