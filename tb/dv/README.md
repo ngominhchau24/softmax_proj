@@ -37,7 +37,8 @@ Chờ wrapper Avalon: ý "không X/Z khi `readdatavalid`" của VER-03 ở mức
 Từ thư mục gốc, một lần mỗi terminal: `source sim/setup.sh`. Sau đó trong `sim/`:
 
 ```bash
-make dv                                    # compile, chạy cả 7 test ở P = 8, N_SEG = 8, in bảng kết quả
+make dv                                    # compile, chạy cả 7 test ở P = 8, N_SEG = 8, rồi cài lỗi thử; khoảng 10 phút
+make dv MUTATE=0                           # chỉ 7 test, bỏ phần cài lỗi thử; khoảng 35 giây
 make dv P=4                                # tham số khác: P = 4, 8, 16 và N_SEG = 4, 8, 16
 make build                                 # chỉ compile
 make run testname=tb_smx_dv_proto          # chỉ chạy một test, không compile lại
@@ -45,13 +46,15 @@ make run testname=tb_smx_dv_random SEED=7  # seed khác: vector mới, log riên
 make dvview testname=tb_smx_dv_proto      # chạy rồi mở dạng sóng trong ModelSim GUI (wave_dv.do)
 make run testname=tb_smx_dv_proto WAVE=1   # ghi wave/<run>.wlf
 make run testname=tb_smx_dv_proto VCD=1    # xuất cổng DUT ra wave/<run>.vcd, để vẽ hình bằng docs/report/tools/dv_waves.py
-make mutate                                # cài lỗi thử: chạy cả 7 test với từng mutant, in bảng lỗi nào bị test nào bắt
+make mutate                                # chỉ phần cài lỗi thử
 make mutate MUTANTS="rcp_msb"              # chỉ một mutant
 ```
 
-`make mutate` lấy danh sách lỗi từ `tb/dv/mutate.py` (`python3 ../tb/dv/mutate.py --describe` để xem). Mỗi mutant sửa đúng một đoạn trong một file RTL, trên bản sao ở `sim/mut/<mutant>/`, không đụng `rtl/`. Mutant bị bắt khi có ít nhất một test in `TB_RESULT: FAIL`; test không ra kết quả (lỗi compile, crash) không tính là bắt. Log của mutant có hậu tố `_mut_<mutant>` trong `sim/log/`, bảng tổng ở `sim/mut/summary.txt`. Cuối cùng target compile lại RTL sạch, và fail nếu có mutant lọt.
+Test đạt khi log có `TB_RESULT: PASS`. `make dv` chạy 7 test trước; nếu cả 7 PASS thì chạy tiếp phần cài lỗi thử, và chỉ in `DV ALL PASS` khi cả hai đạt: RTL thật khớp golden, và mọi lỗi cài thử đều bị ít nhất một test bắt.
 
-Test đạt khi log có `TB_RESULT: PASS`; `make dv` kết thúc bằng `DV ALL PASS`. Log ở `sim/log/`. Sau khi sửa `model/vec_dv_*.py` hoặc `dv_common.py`, chạy thêm `REGEN=1`.
+Phần cài lỗi thử lấy danh sách lỗi từ `tb/dv/mutate.py` (`python3 ../tb/dv/mutate.py --describe` để xem). Mỗi mutant sửa đúng một đoạn trong một file RTL, trên bản sao ở `sim/mut/<mutant>/`, không đụng `rtl/`. Mutant bị bắt khi có ít nhất một test in `TB_RESULT: FAIL`; test không ra kết quả (lỗi compile, crash) không tính là bắt. Log của mutant có hậu tố `_mut_<mutant>` trong `sim/log/`, bảng tổng ở `sim/mut/summary.txt`. Cuối cùng target compile lại RTL sạch, và fail nếu có mutant lọt.
+
+Log ở `sim/log/`. Sau khi sửa `model/vec_dv_*.py` hoặc `dv_common.py`, chạy thêm `REGEN=1`.
 
 ## Mỗi run được kiểm những gì (`run_and_check`)
 
@@ -64,10 +67,9 @@ Test đạt khi log có `TB_RESULT: PASS`; `make dv` kết thúc bằng `DV ALL 
 
 ## Đã kiểm đến đâu
 
-- ModelSim Intel 10.5b (`make dv`, 2026-11-12, do tiendangphuoc chạy và báo lại): cả 7 test PASS ở P = 4/8/16 với N_SEG = 8 và N_SEG = 4/16 với P = 8; `tb_smx_dv_random` PASS thêm ở SEED = 2 và 3. Ở P = N_SEG = 8 số phép so trùng với Verilator. `bind` và checker chạy được trên bản này.
-- Verilator 5.020 (2 trạng thái, không thấy X/Z): cả 7 test PASS ở P = 4/8/16 với N_SEG = 8 và N_SEG = 4/16 với P = 8.
-- `tb_smx_dv_corner` (thêm 2026-11-12): PASS trên ModelSim ở P = 4/8/16 với N_SEG = 8 và N_SEG = 4/16 với P = 8 (ở P = N_SEG = 8: 145 927 phép so, 526 lần chạy, đủ 512/512 độ dài); số phép so trùng với Verilator ở cả 5 tổ hợp. Ba lỗi cài thử bị nó bắt: bỏ phép dịch `sum`, mask lane đuôi, và mất bit cao nhất của Rcp trong `smx_divider`. Lỗi thứ ba **lọt qua `tb_smx_dv_ver02`** và chỉ bị test này bắt, vì chỉ lộ ra khi `sum` = 2¹⁴.
-- Cài lỗi thử trên ModelSim SE-64 2020.4 (`make mutate`, 2026-12-19, P = N_SEG = 8, SEED = 1, khoảng 7 phút): **13/13 bị bắt**. Trước đó `make dv` trên RTL sạch PASS cả 7 test trên cùng bản ModelSim này. Bảng lỗi nào bị test nào bắt (test in `TB_RESULT: FAIL`):
+- ModelSim Intel 10.5b (`make dv`, 2026-11-12, do tiendangphuoc chạy và báo lại): cả 7 test PASS ở P = 4/8/16 với N_SEG = 8 và N_SEG = 4/16 với P = 8; `tb_smx_dv_random` PASS thêm ở SEED = 2 và 3. `bind` và checker chạy được trên bản này.
+- `tb_smx_dv_corner` (thêm 2026-11-12): PASS trên ModelSim ở P = 4/8/16 với N_SEG = 8 và N_SEG = 4/16 với P = 8 (ở P = N_SEG = 8: 145 927 phép so, 526 lần chạy, đủ 512/512 độ dài). Ba lỗi cài thử bị nó bắt: bỏ phép dịch `sum`, mask lane đuôi, và mất bit cao nhất của Rcp trong `smx_divider`. Lỗi thứ ba **lọt qua `tb_smx_dv_ver02`** và chỉ bị test này bắt, vì chỉ lộ ra khi `sum` = 2¹⁴.
+- Cài lỗi thử trên ModelSim SE-64 2020.4 (`make dv`, 2026-12-19, P = N_SEG = 8, SEED = 1, 571 giây): cả 7 test PASS trên RTL thật, và **13/13 lỗi cài thử bị bắt**. Bảng lỗi nào bị test nào bắt (test in `TB_RESULT: FAIL`):
 
   | Mutant | Lỗi | Test bắt được |
   |---|---|---|
@@ -85,8 +87,7 @@ Test đạt khi log có `TB_RESULT: PASS`; `make dv` kết thúc bằng `DV ALL 
   | `len_reset` | LEN không có giá trị reset | sanity, random |
   | `rcp_msb` | `smx_divider` mất bit cao nhất của Rcp | **chỉ corner** (15 lỗi / 145 927 phép so) |
 
-  Mỗi lỗi giao thức hoặc thanh ghi có ít nhất một test chuyên trách bắt được. Riêng `rcp_msb` lọt qua cả 6 test còn lại, đúng như ghi ở dòng trên. `len_reset` bị bắt nhờ ModelSim 4 trạng thái thấy LEN = X sau reset, điều Verilator 2 trạng thái không thấy được. 13 mutant trong `mutate.py` được viết lại theo đúng 13 tên lỗi của lần chạy Verilator, vì patch gốc của lần đó không được giữ; cách cài từng lỗi có thể khác chi tiết, nên cột "test bắt được" có thể khác bảng `tab:dv-mutation` của báo cáo (bảng đó ghi test phụ trách, bảng này ghi mọi test fail).
-- Lần cài lỗi thử trước đó chạy trên Verilator 5.020, cũng ở P = N_SEG = 8: 13/13 bị bắt, tính cả lỗi mất bit cao của Rcp ở dòng trên; 12 lỗi đầu là (làm tròn `smx_norm`, đếm `CYCLE_CNT`, ghi LEN khi BUSY, ghi X_BUF khi BUSY, `cfg_ok` luôn đúng, mask lane đuôi, phép dịch `sum`, cờ `first` của `sum`, START khi BUSY, byteenable LEN, alias địa chỉ CSR, thiếu reset LEN).
+  Mỗi lỗi giao thức hoặc thanh ghi có ít nhất một test chuyên trách bắt được. Riêng `rcp_msb` lọt qua cả 6 test còn lại, đúng như ghi ở dòng trên. `len_reset` bị bắt nhờ ModelSim mô phỏng 4 trạng thái, thấy LEN = X sau reset.
 
 ## Lỗi tìm được
 

@@ -5,8 +5,9 @@
 #   make testname=tb_smx_exp2 N_SEG=16      same, for another test or parameter
 #   make regress                            compile, run every PS x N_SEGS combination
 #   make regress PS="4 8 16" N_SEGS=8       sweep P instead of N_SEG
-#   make dv                                 compile, run the whole DV suite (tb/dv/README.md)
-#   make mutate                             run the DV suite against every mutant of tb/dv/mutate.py
+#   make dv                                 compile, run the whole DV suite, then the mutation check
+#   make dv MUTATE=0                        the DV suite only, without the mutation check
+#   make mutate                             the mutation check only (tb/dv/mutate.py)
 #   make run testname=tb_smx_dv_random SEED=7   another seed: new vectors, +SEED=7 to the bench
 #   make run testname=tb_smx_dv_proto VCD=1     DV tests only: dump the DUT ports to wave/<run>.vcd
 #   make dvview testname=tb_smx_dv_proto        DV tests only: run, then open the wave in the GUI
@@ -104,7 +105,11 @@ regress: build
 	if [ $$fail = 0 ]; then echo "ALL PASS: $(TESTNAME) P = $(PS) N_SEG = $(N_SEGS)"; \
 	else echo "SOME FAILED, see sim/log/"; exit 1; fi
 
-# The DV suite (tb/dv/README.md): compile once, run every test of DV_TESTS, list the verdicts
+# The DV suite (tb/dv/README.md): compile once, run every test of DV_TESTS, list the verdicts,
+# then, if they all pass, the mutation check (make mutate, below). MUTATE=0 skips the mutation
+# check: about 35 s instead of about 10 min at P = N_SEG = 8.
+MUTATE   ?= 1
+
 dv: build
 	@fail=0; for t in $(DV_TESTS); do \
 	  $(MAKE) --no-print-directory run testname=$$t || fail=1; \
@@ -113,7 +118,12 @@ dv: build
 	for t in $(DV_TESTS); do \
 	  grep -h "TB_RESULT" log/$${t}_p$(P)_n$(N_SEG)$(SEEDTAG).log || echo "TB_RESULT: MISSING $$t"; \
 	done; \
-	if [ $$fail = 0 ]; then echo "DV ALL PASS"; else echo "DV SOME FAILED, see sim/log/"; exit 1; fi
+	if [ $$fail != 0 ]; then echo "DV SOME FAILED, see sim/log/"; exit 1; fi; \
+	if [ "$(MUTATE)" = 1 ]; then \
+	  echo; echo "Mutation check (MUTATE=0 to skip): DV tests that FAIL on each mutant"; \
+	  $(MAKE) --no-print-directory mutate || { echo "DV FAILED: a mutant was not caught, see sim/mut/summary.txt"; exit 1; }; \
+	fi; \
+	echo "DV ALL PASS"
 
 # Mutation check of the DV suite (tb/dv/README.md): for every mutant in tb/dv/mutate.py, compile
 # the RTL with that one bug (a copy under sim/mut/, rtl/ is not touched) and run every DV test.
