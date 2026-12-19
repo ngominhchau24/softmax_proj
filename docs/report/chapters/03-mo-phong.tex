@@ -351,6 +351,36 @@ Sau lần chạy đầu, bộ test được mở rộng lên 62 test (61 test d�
 
 Kết quả này cho thấy đường truy cập qua bus Avalon-MM hoạt động đúng trên phần cứng, nhưng đây chưa phải test mức bus theo từng chu kỳ. Các số đo trên board chỉ gồm tính đúng và số chu kỳ; thời gian chạy thật, công suất và tài nguyên toàn hệ thống chưa được đo.
 
+Bảng \ref{tab:sim-board} đặt hai lần kiểm tra cạnh nhau theo từng tiêu chí. Hai phần bổ sung cho nhau: mô phỏng kiểm tra phần cứng ở mức lõi và phủ các biên cùng tình huống lỗi, còn board chạy lõi như một ứng dụng trong hệ thống thật, nên có nhiều tình huống dữ liệu kiểu ứng dụng hơn nhưng không quan sát được bên trong.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{2.2cm}p{6.1cm}p{6.1cm}}
+\toprule
+Tiêu chí & Mô phỏng (ModelSim) & Board (DE10-Standard) \\
+\midrule
+Mục đích & Kiểm chứng phần cứng: lõi \texttt{smx\_core} đúng với đặc tả và golden model ở mọi biên và tình huống lỗi. & Chạy lõi như một ứng dụng trong hệ thống thật: nạp bitstream, ghi dữ liệu, START, đọc kết quả. \\
+\midrule
+Đối tượng & Riêng lõi, điều khiển qua cổng \texttt{acc\_*}; chưa qua bus Avalon. & Toàn đường truy cập: JTAG to Avalon Master Bridge, Avalon-MM, \texttt{smx\_avalon}, rồi lõi, trên FPGA Cyclone V. \\
+\midrule
+Cách lái & Testbench SystemVerilog với mô hình bus, scoreboard và bộ kiểm giao thức gắn bằng \texttt{bind}. & Script Tcl trong System Console, ghi đọc qua JTAG; có thể chạy lại nhiều lần trên cùng bitstream. \\
+\midrule
+Dữ liệu & Vector sinh từ golden model, thiết kế theo biên: $L = 1$, $P \pm 1$, $L_{\max}$; $K = 0, 1, 65535$; hàng cực trị, one-hot; tổng ở hai cận; mọi độ dài từ 1 đến 512. & Dữ liệu kiểu ứng dụng: hàng cỡ DeiT-Tiny ($L = 197$), quét $L$ và $K$, hàng đầy cỡ $16 \times 512$, các mẫu dốc, xen kẽ, ngẫu nhiên. \\
+\midrule
+Độ phủ & Độ phủ chức năng theo danh sách kịch bản (43/43 tổ hợp, 512/512 độ dài hàng); tám luật giao thức xét ở mọi chu kỳ; năm tổ hợp $P$ và $N_{\text{SEG}}$; kiểm cả khả năng bắt lỗi bằng 13 lỗi cài thử. & Phủ rộng các tình huống dữ liệu thực tế trên đúng một cấu hình ($P = 8$, $N_{\text{SEG}} = 8$); không có phần cài lỗi và không xét giao thức từng chu kỳ. \\
+\midrule
+Tiêu chí đạt & Từng phần tử $Y$ khớp bit với golden model; \texttt{CYCLE\_CNT} bằng công thức và trong giới hạn yêu cầu; không vi phạm luật giao thức. & Từng phần tử $Y$ khớp bit với golden model; \texttt{CYCLE\_CNT} bằng công thức; cấu hình sai trả STATUS bằng 6. \\
+\midrule
+Quan sát được & Mọi tín hiệu và từng chu kỳ, dạng sóng ModelSim. & Chỉ qua thanh ghi, bộ đệm và ba LED; không thấy tín hiệu nội bộ. \\
+\midrule
+Không phủ & Bus Avalon, timing và phần cứng thật. & Thời gian chạy thật, công suất, các cấu hình $P$ và $N_{\text{SEG}}$ khác. \\
+\bottomrule
+\end{tabular}
+\caption{So sánh kiểm tra bằng mô phỏng và chạy trên board.}
+\label{tab:sim-board}
+\end{table}
+
 \subsection{So sánh với phần mềm}
 \label{sec:sw}
 
