@@ -45,7 +45,11 @@ make run testname=tb_smx_dv_random SEED=7  # seed khác: vector mới, log riên
 make dvview testname=tb_smx_dv_proto      # chạy rồi mở dạng sóng trong ModelSim GUI (wave_dv.do)
 make run testname=tb_smx_dv_proto WAVE=1   # ghi wave/<run>.wlf
 make run testname=tb_smx_dv_proto VCD=1    # xuất cổng DUT ra wave/<run>.vcd, để vẽ hình bằng docs/report/tools/dv_waves.py
+make mutate                                # cài lỗi thử: chạy cả 7 test với từng mutant, in bảng lỗi nào bị test nào bắt
+make mutate MUTANTS="rcp_msb"              # chỉ một mutant
 ```
+
+`make mutate` lấy danh sách lỗi từ `tb/dv/mutate.py` (`python3 ../tb/dv/mutate.py --describe` để xem). Mỗi mutant sửa đúng một đoạn trong một file RTL, trên bản sao ở `sim/mut/<mutant>/`, không đụng `rtl/`. Mutant bị bắt khi có ít nhất một test in `TB_RESULT: FAIL`; test không ra kết quả (lỗi compile, crash) không tính là bắt. Log của mutant có hậu tố `_mut_<mutant>` trong `sim/log/`, bảng tổng ở `sim/mut/summary.txt`. Cuối cùng target compile lại RTL sạch, và fail nếu có mutant lọt.
 
 Test đạt khi log có `TB_RESULT: PASS`; `make dv` kết thúc bằng `DV ALL PASS`. Log ở `sim/log/`. Sau khi sửa `model/vec_dv_*.py` hoặc `dv_common.py`, chạy thêm `REGEN=1`.
 
@@ -63,7 +67,26 @@ Test đạt khi log có `TB_RESULT: PASS`; `make dv` kết thúc bằng `DV ALL 
 - ModelSim Intel 10.5b (`make dv`, 2026-11-12, do tiendangphuoc chạy và báo lại): cả 7 test PASS ở P = 4/8/16 với N_SEG = 8 và N_SEG = 4/16 với P = 8; `tb_smx_dv_random` PASS thêm ở SEED = 2 và 3. Ở P = N_SEG = 8 số phép so trùng với Verilator. `bind` và checker chạy được trên bản này.
 - Verilator 5.020 (2 trạng thái, không thấy X/Z): cả 7 test PASS ở P = 4/8/16 với N_SEG = 8 và N_SEG = 4/16 với P = 8.
 - `tb_smx_dv_corner` (thêm 2026-11-12): PASS trên ModelSim ở P = 4/8/16 với N_SEG = 8 và N_SEG = 4/16 với P = 8 (ở P = N_SEG = 8: 145 927 phép so, 526 lần chạy, đủ 512/512 độ dài); số phép so trùng với Verilator ở cả 5 tổ hợp. Ba lỗi cài thử bị nó bắt: bỏ phép dịch `sum`, mask lane đuôi, và mất bit cao nhất của Rcp trong `smx_divider`. Lỗi thứ ba **lọt qua `tb_smx_dv_ver02`** và chỉ bị test này bắt, vì chỉ lộ ra khi `sum` = 2¹⁴.
-- Cài lỗi thử trên bản sao RTL, P = N_SEG = 8, Verilator: 13/13 bị bắt, tính cả lỗi mất bit cao của Rcp ở dòng trên; 12 lỗi đầu là (làm tròn `smx_norm`, đếm `CYCLE_CNT`, ghi LEN khi BUSY, ghi X_BUF khi BUSY, `cfg_ok` luôn đúng, mask lane đuôi, phép dịch `sum`, cờ `first` của `sum`, START khi BUSY, byteenable LEN, alias địa chỉ CSR, thiếu reset LEN).
+- Cài lỗi thử trên ModelSim SE-64 2020.4 (`make mutate`, 2026-12-19, P = N_SEG = 8, SEED = 1, khoảng 7 phút): **13/13 bị bắt**. Trước đó `make dv` trên RTL sạch PASS cả 7 test trên cùng bản ModelSim này. Bảng lỗi nào bị test nào bắt (test in `TB_RESULT: FAIL`):
+
+  | Mutant | Lỗi | Test bắt được |
+  |---|---|---|
+  | `norm_round` | `smx_norm` cắt bỏ thay vì làm tròn | cả 7 |
+  | `cycle_cnt` | `CYCLE_CNT` lệch 1 | cả 7 |
+  | `len_while_busy` | ghi LEN được khi BUSY | proto |
+  | `xbuf_while_busy` | ghi X_BUF được khi BUSY | proto |
+  | `cfg_ok_always` | `cfg_ok` luôn đúng, LEN/ROWS sai vẫn chạy | proto |
+  | `tail_mask` | không mask lane đuôi | cả 7 |
+  | `sum_shift` | bỏ phép dịch `sum` khi max tăng | cả 7 |
+  | `sum_first` | nhóm đầu không khởi tạo lại `sum` | cả 7 |
+  | `start_while_busy` | START khi BUSY chạy lại thay vì bị bỏ qua | proto |
+  | `len_byteenable` | LEN[9:8] ghi theo byteenable[0] | reg |
+  | `csr_alias` | giải mã CSR bỏ bit 10:3, thanh ghi alias | reg |
+  | `len_reset` | LEN không có giá trị reset | sanity, random |
+  | `rcp_msb` | `smx_divider` mất bit cao nhất của Rcp | **chỉ corner** (15 lỗi / 145 927 phép so) |
+
+  Mỗi lỗi giao thức hoặc thanh ghi có ít nhất một test chuyên trách bắt được. Riêng `rcp_msb` lọt qua cả 6 test còn lại, đúng như ghi ở dòng trên. `len_reset` bị bắt nhờ ModelSim 4 trạng thái thấy LEN = X sau reset, điều Verilator 2 trạng thái không thấy được. 13 mutant trong `mutate.py` được viết lại theo đúng 13 tên lỗi của lần chạy Verilator, vì patch gốc của lần đó không được giữ; cách cài từng lỗi có thể khác chi tiết, nên cột "test bắt được" có thể khác bảng `tab:dv-mutation` của báo cáo (bảng đó ghi test phụ trách, bảng này ghi mọi test fail).
+- Lần cài lỗi thử trước đó chạy trên Verilator 5.020, cũng ở P = N_SEG = 8: 13/13 bị bắt, tính cả lỗi mất bit cao của Rcp ở dòng trên; 12 lỗi đầu là (làm tròn `smx_norm`, đếm `CYCLE_CNT`, ghi LEN khi BUSY, ghi X_BUF khi BUSY, `cfg_ok` luôn đúng, mask lane đuôi, phép dịch `sum`, cờ `first` của `sum`, START khi BUSY, byteenable LEN, alias địa chỉ CSR, thiếu reset LEN).
 
 ## Lỗi tìm được
 

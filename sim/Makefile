@@ -6,6 +6,7 @@
 #   make regress                            compile, run every PS x N_SEGS combination
 #   make regress PS="4 8 16" N_SEGS=8       sweep P instead of N_SEG
 #   make dv                                 compile, run the whole DV suite (tb/dv/README.md)
+#   make mutate                             run the DV suite against every mutant of tb/dv/mutate.py
 #   make run testname=tb_smx_dv_random SEED=7   another seed: new vectors, +SEED=7 to the bench
 #   make run testname=tb_smx_dv_proto VCD=1     DV tests only: dump the DUT ports to wave/<run>.vcd
 #   make dvview testname=tb_smx_dv_proto        DV tests only: run, then open the wave in the GUI
@@ -33,6 +34,10 @@ REGEN    ?= 0
 SEED     ?= 1
 VCD      ?= 0
 DV_TESTS ?= tb_smx_dv_sanity tb_smx_dv_ver02 tb_smx_dv_proto tb_smx_dv_latency tb_smx_dv_reg tb_smx_dv_random tb_smx_dv_corner
+# compile.f by default; make mutate points it at sim/mut/<mutant>/compile.f
+COMPILE_F ?= compile.f
+# appended to the run name, so a mutant's logs do not overwrite the real ones
+LOGTAG   ?=
 
 vlib ?= vlib
 vmap ?= vmap
@@ -47,7 +52,7 @@ BLOCK    := $(patsubst tb_smx_%,%,$(TESTNAME))
 # SEED = 1 keeps the plain names; another seed gets its own vectors and log
 SEEDTAG  := $(if $(filter-out 1,$(SEED)),_s$(SEED))
 VECDIR   := ../tb/vectors/smx_$(BLOCK)/p$(P)_n$(N_SEG)$(SEEDTAG)
-RUN      := $(TESTNAME)_p$(P)_n$(N_SEG)$(SEEDTAG)
+RUN      := $(TESTNAME)_p$(P)_n$(N_SEG)$(SEEDTAG)$(LOGTAG)
 SIMARGS  := -gP=$(P) -gN_SEG=$(N_SEG) work.$(TESTNAME) +VECDIR=$(VECDIR) +SEED=$(SEED)
 
 # VCD=1: the DV environment dumps the DUT ports to wave/<run>.vcd (docs/report/tools/dv_waves.py)
@@ -61,7 +66,7 @@ ifeq ($(WAVE),1)
   LOG_CMD := log -r /*;
 endif
 
-.PHONY: all build vectors run regress dv dvview dump view clean
+.PHONY: all build vectors run regress dv mutate dvview dump view clean
 
 all: clean build run
 
@@ -74,7 +79,7 @@ build:
 	  sed 's|\$$MODEL_TECH/\.\.|$(SMX_MODELSIM_ROOT)|g' "$(SMX_MODELSIM_INI)" > modelsim.ini; \
 	fi
 	$(vmap) work work
-	$(vlog) -f compile.f
+	$(vlog) -f $(COMPILE_F)
 
 # gen_vectors.py writes .done last, so an interrupted run is regenerated.
 # Blocks without arithmetic have no model/vec_<block>.py and need no vectors.
@@ -109,6 +114,40 @@ dv: build
 	  grep -h "TB_RESULT" log/$${t}_p$(P)_n$(N_SEG)$(SEEDTAG).log || echo "TB_RESULT: MISSING $$t"; \
 	done; \
 	if [ $$fail = 0 ]; then echo "DV ALL PASS"; else echo "DV SOME FAILED, see sim/log/"; exit 1; fi
+
+# Mutation check of the DV suite (tb/dv/README.md): for every mutant in tb/dv/mutate.py, compile
+# the RTL with that one bug (a copy under sim/mut/, rtl/ is not touched) and run every DV test.
+# A mutant is caught when at least one test prints "TB_RESULT: FAIL". A test with no verdict
+# (crash, elaboration error) does not count as a catch. Prints a table and sim/mut/summary.txt,
+# fails if a mutant is missed, and recompiles the clean RTL at the end.
+#   make mutate                          all mutants, P = 8, N_SEG = 8
+#   make mutate MUTANTS="rcp_msb"        one mutant
+MUTANTS  ?= $(shell $(PYTHON) ../tb/dv/mutate.py --list)
+
+mutate:
+	@rm -rf mut; mkdir -p mut log; \
+	missed=""; ncaught=0; ntotal=0; \
+	printf "%-18s %s\n" "mutant" "caught by (DV tests that FAIL)" > mut/summary.txt; \
+	for m in $(MUTANTS); do \
+	  ntotal=$$((ntotal + 1)); \
+	  $(PYTHON) ../tb/dv/mutate.py $$m mut/$$m > /dev/null || exit 1; \
+	  if ! $(MAKE) --no-print-directory build COMPILE_F=mut/$$m/compile.f > mut/$$m/build.log 2>&1; then \
+	    echo "$$m: compile error, see sim/mut/$$m/build.log"; exit 1; \
+	  fi; \
+	  by=""; nover=""; \
+	  for t in $(DV_TESTS); do \
+	    $(MAKE) --no-print-directory run testname=$$t LOGTAG=_mut_$$m > mut/$$m/$$t.out 2>&1; \
+	    lg=log/$${t}_p$(P)_n$(N_SEG)$(SEEDTAG)_mut_$$m.log; \
+	    if grep -q "TB_RESULT: FAIL" $$lg 2>/dev/null; then by="$$by $${t#tb_smx_dv_}"; \
+	    elif ! grep -q "TB_RESULT: PASS" $$lg 2>/dev/null; then nover="$$nover $${t#tb_smx_dv_}"; fi; \
+	  done; \
+	  if [ -n "$$by" ]; then ncaught=$$((ncaught + 1)); line="$$by"; else missed="$$missed $$m"; line=" MISSED"; fi; \
+	  if [ -n "$$nover" ]; then line="$$line   (no verdict:$$nover)"; fi; \
+	  printf "%-18s%s\n" $$m "$$line" | tee -a mut/summary.txt; \
+	done; \
+	$(MAKE) --no-print-directory build > mut/build_clean.log 2>&1 || { echo "recompiling the clean RTL failed"; exit 1; }; \
+	echo "MUTATION P=$(P) N_SEG=$(N_SEG) SEED=$(SEED): $$ncaught / $$ntotal mutants caught" | tee -a mut/summary.txt; \
+	if [ -n "$$missed" ]; then echo "MISSED:$$missed"; exit 1; fi
 
 # Wave of one DV test: log only the DUT ports and the checker (small .wlf), open it with wave_dv.do.
 # Compile first (make build). The GUI stays open until you close it.

@@ -48,6 +48,7 @@ vsim.wlf
 modelsim.ini
 sim/log/
 sim/wave/
+sim/mut/
 
 # Harness cục bộ: CLAUDE.md và .claude/commands/ nằm trên git; cấu hình quyền và worktree thì không
 .claude/settings.json
