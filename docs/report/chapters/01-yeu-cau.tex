@@ -51,7 +51,7 @@ VER-01 đến 04 & Kiểm thử & So bit-exact với golden model; danh sách k�
 
 \subsection{Phạm vi}
 
-Đề tài hoàn thành ở mức lõi: thiết kế, kiểm thử bằng mô phỏng, tổng hợp riêng và so sánh với phần mềm. Hệ thống demo cho DE10-Standard đã được viết và biên dịch nhưng không chạy trên board do hết thời gian, nên báo cáo không có số liệu đo trên phần cứng. Báo cáo tập trung vào thiết kế lõi \texttt{smx\_core}, gồm thanh ghi điều khiển, bộ đệm X/Y, bộ điều khiển và datapath. Lớp bao Avalon, hệ thống Platform Designer và script demo là phần tích hợp hệ thống; báo cáo mô tả các phần này ở mức giao diện và cấu trúc hệ thống (mục \ref{sec:iface}). Phần kiểm thử lõi được thực hiện qua cổng \texttt{acc\_*}; kế hoạch và kết quả được trình bày ở Phần 3. Hình \ref{fig:smx-system} cho thấy vị trí của lõi trong hệ thống demo và ranh giới giữa các phần việc.
+Đề tài hoàn thành ở mức lõi: thiết kế, kiểm thử bằng mô phỏng, tổng hợp riêng và so sánh với phần mềm. Hệ thống demo cho DE10-Standard đã được viết, biên dịch và chạy trên board (mục \ref{sec:board}); báo cáo không có số đo tài nguyên, timing và công suất của toàn hệ thống. Báo cáo tập trung vào thiết kế lõi \texttt{smx\_core}, gồm thanh ghi điều khiển, bộ đệm X/Y, bộ điều khiển và datapath. Lớp bao Avalon, hệ thống Platform Designer và script demo là phần tích hợp hệ thống; báo cáo mô tả các phần này ở mức giao diện và cấu trúc hệ thống (mục \ref{sec:iface}). Phần kiểm thử lõi được thực hiện qua cổng \texttt{acc\_*}; kế hoạch và kết quả được trình bày ở Phần 3. Hình \ref{fig:smx-system} cho thấy vị trí của lõi trong hệ thống demo và ranh giới giữa các phần việc.
 
 \begin{figure}[htbp]
   \centering
@@ -92,7 +92,7 @@ Tần số tối đa & 122 đến 134 MHz qua ba seed & \ref{sec:synth} \\
 Độ trễ một hàng, $L = 512$ & 182 chu kỳ & \ref{sec:sim-res}, \ref{sec:synth} \\
 Kiểm thử lõi & 7 testcase, 458\,837 phép so, khớp bit-exact & \ref{sec:sim-res} \\
 So với phần mềm & nhanh hơn numpy float64 $\approx$ 15 lần & \ref{sec:sw} \\
-Chạy trên board & Không thực hiện; hệ thống demo đã biên dịch & \ref{sec:plan} \\
+Chạy trên board & 11/11 test đạt qua JTAG, \texttt{CYCLE\_CNT} khớp công thức & \ref{sec:board} \\
 \bottomrule
 \end{tabular}
 \caption{Tóm tắt kết quả chính ở cấu hình mặc định.}

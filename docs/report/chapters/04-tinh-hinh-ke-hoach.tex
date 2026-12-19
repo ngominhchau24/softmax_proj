@@ -5,7 +5,7 @@
 
 Đề tài đã xây dựng thuật toán softmax thuần số nguyên cho attention, với đặc tả số học bit-exact, golden model làm chuẩn so sánh và giao diện đóng băng ở phiên bản 1.0. Việc chọn cơ số 2, IntMax, PWL 8 đoạn và tính lại $E$ ở lượt hai giúp datapath không cần hàm log và chỉ có một phép chia mỗi hàng.
 
-Lõi \texttt{smx\_core} đã được hiện thực bằng SystemVerilog và tích hợp đủ mười khối. Trong mô phỏng, lõi khớp bit-exact với golden model trên toàn bộ bảy testcase, ở năm tổ hợp tham số: $P = 4$, 8, 16 với $N_{\text{SEG}} = 8$, và $N_{\text{SEG}} = 4$, 16 với $P = 8$. Sau Fitter ở $P = 8$, lõi dùng 1\,681 ALUT, 24 DSP và 21 khối M10K, đạt từ 122 MHz trở lên qua ba seed, và xử lý một hàng 512 phần tử trong 182 chu kỳ. Lớp bao Avalon-MM, thành phần Platform Designer và hệ thống demo cho kit DE10-Standard đã được viết và biên dịch thành công, nhưng chưa chạy trên board. So với phần mềm, lõi nhanh hơn softmax float64 của numpy khoảng 15 lần về thời gian, ngang mã C thường và chậm hơn mã C vector hoá (mục \ref{sec:sw}). Các yêu cầu về số học, tần số, tài nguyên và độ trễ đều đạt. Bảng \ref{tab:status} tóm tắt từng hạng mục và người phụ trách.
+Lõi \texttt{smx\_core} đã được hiện thực bằng SystemVerilog và tích hợp đủ mười khối. Trong mô phỏng, lõi khớp bit-exact với golden model trên toàn bộ bảy testcase, ở năm tổ hợp tham số: $P = 4$, 8, 16 với $N_{\text{SEG}} = 8$, và $N_{\text{SEG}} = 4$, 16 với $P = 8$. Sau Fitter ở $P = 8$, lõi dùng 1\,681 ALUT, 24 DSP và 21 khối M10K, đạt từ 122 MHz trở lên qua ba seed, và xử lý một hàng 512 phần tử trong 182 chu kỳ. Lớp bao Avalon-MM, thành phần Platform Designer và hệ thống demo cho kit DE10-Standard đã được viết, biên dịch và chạy trên board DE10-Standard: 11/11 test đạt, kết quả khớp golden model và \texttt{CYCLE\_CNT} khớp công thức (mục \ref{sec:board}). So với phần mềm, lõi nhanh hơn softmax float64 của numpy khoảng 15 lần về thời gian, ngang mã C thường và chậm hơn mã C vector hoá (mục \ref{sec:sw}). Các yêu cầu về số học, tần số, tài nguyên và độ trễ đều đạt. Bảng \ref{tab:status} tóm tắt từng hạng mục và người phụ trách.
 
 \begin{table}[htbp]
 \centering
@@ -17,9 +17,9 @@ Hạng mục & Phụ trách & Tình hình \\
 Thuật toán, golden model, đặc tả & Ngô Minh Châu & Hoàn thành \\
 RTL lõi \texttt{smx\_core} và tổng hợp lõi & Ngô Minh Châu & Hoàn thành \\
 Kiểm thử lõi bằng mô phỏng & Đặng Phước Tiến & Hoàn thành ở mức lõi \\
-Lớp bao Avalon, hệ thống demo DE10 & Trần Gia Tuấn & Đã biên dịch, chưa chạy trên board \\
+Lớp bao Avalon, hệ thống demo DE10 & Trần Gia Tuấn & Hoàn thành, đã chạy trên board \\
 Kiểm thử mức bus Avalon & Đặng Phước Tiến & Không thực hiện \\
-Đo đạc trên board & Cả nhóm & Không thực hiện \\
+Đo công suất, tài nguyên toàn hệ thống & Cả nhóm & Không thực hiện \\
 \bottomrule
 \end{tabular}
 \caption{Tình hình các hạng mục khi kết thúc đề tài.}
@@ -28,12 +28,12 @@ Kiểm thử mức bus Avalon & Đặng Phước Tiến & Không thực hiện \
 
 \subsection{Giới hạn}
 
-Thiết kế chưa chạy trên board; bus Avalon-MM chưa có test; công suất chưa được đo; Fmax mới tính các đường từ thanh ghi tới thanh ghi; quét $N_{\text{SEG}}$ qua Fitter chưa thực hiện.
+Bus Avalon-MM chưa có test mô phỏng riêng, chỉ được kiểm gián tiếp qua demo trên board; thời gian chạy thật trên board và công suất chưa được đo; Fmax mới tính các đường từ thanh ghi tới thanh ghi; quét $N_{\text{SEG}}$ qua Fitter chưa thực hiện.
 
 \subsection{Hướng phát triển}
 
 \begin{itemize}
-  \item Chạy trên board DE10-Standard qua JTAG và System Console, đo băng thông và tài nguyên toàn hệ thống.
+  \item Đo thời gian chạy, băng thông và tài nguyên toàn hệ thống trên board DE10-Standard.
   \item Chồng lượt 1 của hàng sau lên lượt 2 của hàng trước để giấu 54 chu kỳ cố định của mỗi hàng.
   \item So sánh thời gian và công suất với Cortex-A9 trên cùng chip.
   \item Thêm masking và các hàm sigmoid, GELU.

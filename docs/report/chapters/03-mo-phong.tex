@@ -291,14 +291,60 @@ Mục tiêu tần số 100 MHz đạt ở mọi lần chạy, sát nhất là 10
 
 Fmax chỉ phản ánh các đường từ thanh ghi tới thanh ghi, vì tệp ràng buộc chỉ khai báo clock; các cổng \texttt{acc\_*} và \texttt{rst\_n} chưa được ràng buộc. Fmax giữa các seed chênh nhau tới khoảng 10\% ở $P = 8$, nên so sánh hai phương án cần chạy nhiều seed.
 
-Số liệu về sai số của thuật toán đo bằng golden model và đã nêu ở mục \ref{sec:err}. Hệ thống demo gồm JTAG to Avalon Master Bridge và \texttt{smx} đã biên dịch thành công cho DE10-Standard với clock 50 MHz. Thiết kế chưa chạy trên board, và tài nguyên, timing của toàn hệ thống không được ghi lại.
+Số liệu về sai số của thuật toán đo bằng golden model và đã nêu ở mục \ref{sec:err}. Hệ thống demo gồm JTAG to Avalon Master Bridge và \texttt{smx} đã biên dịch thành công cho DE10-Standard với clock 50 MHz. Tài nguyên và timing của toàn hệ thống không được ghi lại.
+
+\subsection{Chạy trên board}
+\label{sec:board}
+
+Tệp \texttt{smx\_de10.sof} được nạp vào FPGA Cyclone V của kit DE10-Standard qua USB-Blaster II bằng Quartus Programmer. Sau đó script \texttt{sw/system\_console/smx\_demo.tcl} chạy trong System Console, dùng JTAG to Avalon Master Bridge để ghi dữ liệu, ghi START, thăm dò bit DONE và đọc lại Y\_BUF; kết quả được so với vector sinh từ golden model. Giá trị đọc ra từ \texttt{HW\_PARAM} là \texttt{0x10310908}, tức $P = 8$, $L_{\max} = 512$, $R_{\max} = 16$, $N_{\text{SEG}} = 8$, phiên bản 0x10, đúng với bản thiết kế.
+
+Cả 11 test đạt (Bảng \ref{tab:board}): 10 test dữ liệu không có phần tử nào lệch so với golden model, và \texttt{CYCLE\_CNT} đọc từ board bằng đúng công thức $R \cdot (2\lceil L/P \rceil + 54) + 1$ ở mọi test. Test cuối ghi $\text{LEN} = 0$ rồi START: board trả STATUS bằng 6 (DONE và ERR) và \texttt{CYCLE\_CNT} bằng 0, giống kết quả mô phỏng. Khi đó \texttt{LEDR[1]} và \texttt{LEDR[2]} sáng; nhấn \texttt{KEY[0]} thì các đèn tắt và thanh ghi về 0. Log gốc là tệp \texttt{board\_demo\_2026-12-19.txt} trong thư mục \texttt{docs/report/logs}.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Test & $L$ & $R$ & $K$ & \texttt{CYCLE\_CNT} & Lệch golden & Khớp float64 & Lệch float64 (LSB) \\
+\midrule
+example\_L10 & 10 & 1 & 5909 & 59 & 0 & 10/10 & 0,46 \\
+L1\_saturates\_to\_255 & 1 & 1 & 5909 & 57 & 0 & 1/1 & 1,00 \\
+K0\_uniform\_L64 & 64 & 2 & 0 & 141 & 0 & 128/128 & 0,00 \\
+one\_hot\_extreme\_L100 & 100 & 1 & 65\,535 & 81 & 0 & 100/100 & 1,00 \\
+all\_min\_L33\_K65535 & 33 & 2 & 65\,535 & 129 & 0 & 66/66 & 0,24 \\
+deit\_L197\_R2 & 197 & 2 & 5909 & 209 & 0 & 394/394 & 0,50 \\
+deit\_L197\_S0p02 & 197 & 1 & 1891 & 105 & 0 & 197/197 & 0,50 \\
+max\_row\_L512 & 512 & 1 & 1891 & 183 & 0 & 512/512 & 0,50 \\
+rows16\_L37 & 37 & 16 & 18\,910 & 1\,025 & 0 & 591/592 & 0,76 \\
+tail\_L9\_P\_plus\_1 & 9 & 3 & 12\,000 & 175 & 0 & 27/27 & 1,00 \\
+\bottomrule
+\end{tabular}
+\caption{Mười test dữ liệu trên board. \texttt{CYCLE\_CNT} bằng giá trị theo công thức ở cả mười dòng. ``Lệch golden'' là số phần tử $Y$ khác golden model; ``Khớp float64'' là số phần tử bằng softmax float64 (numpy) nhân 256 rồi làm tròn; ``Lệch float64'' là độ lệch lớn nhất, tính bằng LSB.}
+\label{tab:board}
+\end{table}
+
+Hình \ref{fig:board-photo} là ảnh chụp lần chạy này: kit DE10-Standard nối với máy tính qua cáp USB-Blaster II, cửa sổ Tcl Console của System Console hiển thị 11 dòng kết quả và dòng \texttt{SMX\_DEMO\_RESULT: PASS}, và các đèn LED đỏ trên board đang sáng.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{board_demo_photo.jpg}
+  \caption{Chạy \texttt{smx\_demo.tcl} trên kit DE10-Standard ngày 19/12/2026: kết quả hiện trong System Console, thiết kế đã nạp trên FPGA.}
+  \label{fig:board-photo}
+\end{figure}
+
+\paragraph{So sánh với phần mềm.} Cùng bộ dữ liệu của mười test được tính lại bằng softmax float64 của numpy (hệ số $S = K / (2^{16}\log_2 e)$) để so với kết quả đọc từ board, ở Bảng \ref{tab:board}. Trong 2\,027 phần tử, 2\,026 phần tử bằng softmax float64 sau khi làm tròn về thang 1/256. Độ lệch lớn nhất là 0,5 LSB ở các hàng dài và dữ liệu ngẫu nhiên, đúng với phần sai số làm tròn đầu ra. Hai test có độ lệch tới 1,00 LSB là hàng một phần tử và hàng one-hot: xác suất bằng 1 tương ứng 256, nhưng đầu ra UINT8 bão hoà ở 255, nên đây là hệ quả của định dạng, không phải sai số tính toán. Test \texttt{rows16\_L37} có một phần tử khác float64, với độ lệch 0,76 LSB; nhóm chưa phân tích riêng phần tử này. Với golden model số nguyên, board không lệch phần tử nào.
+
+Về thời gian, \texttt{CYCLE\_CNT} đo trên board cho 209 chu kỳ với hai hàng $L = 197$, tức khoảng 104,5 chu kỳ mỗi hàng, đúng với số 104 dùng ở Bảng \ref{tab:sw}. Như vậy phần so sánh tốc độ với phần mềm dựa trên số chu kỳ đã được xác nhận bằng phần cứng thật; thời gian tuyệt đối trên board chưa được đo.
+
+Kết quả này cho thấy đường truy cập qua bus Avalon-MM hoạt động đúng trên phần cứng, nhưng đây chưa phải test mức bus theo từng chu kỳ. Các số đo trên board chỉ gồm tính đúng và số chu kỳ; thời gian chạy thật, công suất và tài nguyên toàn hệ thống chưa được đo.
 
 \subsection{So sánh với phần mềm}
 \label{sec:sw}
 
 \subsubsection{Điều kiện đo}
 
-Workload gồm 591 hàng (bằng một lớp attention của DeiT-Tiny), mỗi hàng $L = 197$, dữ liệu INT8 ngẫu nhiên, $S = 0{,}0625$. Phần mềm chạy một luồng trên Intel Core i5-1135G7 (xung đo được khoảng 2,9 đến 3,3 GHz), lấy lần nhanh nhất; số chu kỳ CPU được ước lượng từ xung đo được. Số của \texttt{smx} lấy từ công thức $\texttt{CYCLE\_CNT} = R \cdot (2\lceil L/P \rceil + 54) + 1$ đã đối chiếu bằng mô phỏng, ở 100 MHz, không phải đo trên board. Script đo nằm ở \texttt{sw/bench}.
+Workload gồm 591 hàng (bằng một lớp attention của DeiT-Tiny), mỗi hàng $L = 197$, dữ liệu INT8 ngẫu nhiên, $S = 0{,}0625$. Phần mềm chạy một luồng trên Intel Core i5-1135G7 (xung đo được khoảng 2,9 đến 3,3 GHz), lấy lần nhanh nhất; số chu kỳ CPU được ước lượng từ xung đo được. Số của \texttt{smx} lấy từ công thức $\texttt{CYCLE\_CNT} = R \cdot (2\lceil L/P \rceil + 54) + 1$ đã đối chiếu bằng mô phỏng và bằng \texttt{CYCLE\_CNT} đọc từ board (mục \ref{sec:board}), tính ở 100 MHz; thời gian không đo bằng đồng hồ trên board. Script đo nằm ở \texttt{sw/bench}.
 
 \begin{table}[htbp]
 \centering
