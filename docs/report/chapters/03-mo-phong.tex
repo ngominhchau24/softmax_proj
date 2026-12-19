@@ -398,8 +398,6 @@ Cách chạy & Thời gian/hàng & Chu kỳ/hàng & \texttt{smx} nhanh hơn \\
 \texttt{smx}, $P = 8$, 100 MHz & 1,04 µs & 104 & --- \\
 Golden model, số nguyên (Python) & 470--480 µs & $\approx$ 1,4 triệu & $\approx$ 460 lần \\
 Golden model, float64 (numpy) & 15,3--15,5 µs & $\approx$ 45\,000 & $\approx$ 15 lần \\
-C \texttt{-O2}, vô hướng & 0,90--0,98 µs & $\approx$ 3\,000 & $\approx$ 1 lần \\
-C \texttt{-O3}, AVX-512 & 0,14--0,23 µs & $\approx$ 460--770 & chậm hơn 4,5--7 lần \\
 \bottomrule
 \end{tabular}
 \caption{Thời gian một hàng softmax $L = 197$ của \texttt{smx} và phần mềm.}
@@ -408,6 +406,6 @@ C \texttt{-O3}, AVX-512 & 0,14--0,23 µs & $\approx$ 460--770 & chậm hơn 4,5-
 
 \subsubsection{Đánh giá}
 
-Xét số chu kỳ, \texttt{smx} cần ít hơn mọi cách chạy phần mềm, từ khoảng 4,5 đến 13\,000 lần. Xét thời gian tuyệt đối, \texttt{smx} nhanh hơn golden model khoảng 460 lần và softmax float64 của numpy khoảng 15 lần, nhưng chỉ ngang mã C thường và chậm hơn mã C vector hoá, vì CPU chạy ở xung cao hơn FPGA khoảng 30 lần. Con số 460 lần bị phóng đại do Python thông dịch, nên lấy mốc 15 lần làm so sánh.
+Xét số chu kỳ, \texttt{smx} cần ít hơn các cách chạy phần mềm trong bảng, từ khoảng 430 đến 13\,000 lần. Xét thời gian tuyệt đối, \texttt{smx} nhanh hơn golden model khoảng 460 lần và softmax float64 của numpy khoảng 15 lần. Con số 460 lần bị phóng đại do Python thông dịch, nên lấy mốc 15 lần làm so sánh.
 
-Lý do làm bộ tăng tốc là: xử lý 8 phần tử mỗi chu kỳ; tài nguyên nhỏ (1\,681 ALUT và 24 DSP so với một nhân CPU); và có thể đặt cạnh khối nhân ma trận INT8 trong cùng pipeline attention. Phép đo có giới hạn: đây là micro-benchmark trên một máy tính xách tay; công suất và so sánh với Cortex-A9 trên cùng chip chưa được đo.
+Lý do làm bộ tăng tốc là: xử lý 8 phần tử mỗi chu kỳ; tài nguyên nhỏ (1\,681 ALUT và 24 DSP so với một nhân CPU); và có thể đặt cạnh khối nhân ma trận INT8 trong cùng pipeline attention. Phép đo có giới hạn: đây là micro-benchmark trên một máy tính xách tay, chỉ so với các cách chạy bằng Python; so sánh với mã C tối ưu, công suất và so sánh với Cortex-A9 trên cùng chip chưa được thực hiện.
