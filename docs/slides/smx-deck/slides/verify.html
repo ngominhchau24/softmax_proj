@@ -22,6 +22,6 @@
 </table>
 </div>
 </div>
-<p class="source">ModelSim Intel FPGA 10.5b, kiểm qua cổng acc_*, checker giao thức 8 luật gắn bằng bind. Cài lỗi chạy trên Verilator.</p>
+<p class="source">ModelSim Intel FPGA 10.5b, kiểm qua cổng acc_*, checker giao thức 8 luật gắn bằng bind. Cài lỗi chạy trong make dv, cũng trên ModelSim.</p>
 <aside>Phần kiểm thử do Tiến làm, tách khỏi testbench của người thiết kế. Môi trường gồm BFM cho cổng acc_*, scoreboard đọc vector từ golden model, và checker giao thức gắn bằng bind. Bảy testcase phủ danh sách kịch bản tối thiểu trong requirements. Để chứng minh test bắt được lỗi, nhóm cài 13 lỗi vào bản sao RTL, cả 13 đều bị phát hiện. Lỗi thứ 13, mất bit cao nhất của nghịch đảo, chỉ lộ ra khi tổng đúng bằng 2 mũ 14; đó là lý do có test corner.</aside>
 </section>
