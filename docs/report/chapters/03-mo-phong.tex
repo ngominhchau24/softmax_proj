@@ -253,6 +253,33 @@ Fmax         & $\ge 100$ MHz & 126,89 đến 132,57 MHz (3 seed) \\
 \label{tab:synth}
 \end{table}
 
+Hình \ref{fig:quartus-flow} là ảnh chụp cửa sổ Quartus sau lần biên dịch đầy đủ ở $P = 8$, seed 1: Flow Summary ghi 1\,033 ALM, 1\,203 thanh ghi và 24 khối DSP, khớp với Bảng \ref{tab:sweep}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{quartus_flow_summary.png}
+  \caption{Flow Summary của Quartus Prime Lite 18.1 cho \texttt{smx\_core}, $P = 8$, $N_{\text{SEG}} = 8$, linh kiện 5CSXFC6D6F31C6.}
+  \label{fig:quartus-flow}
+\end{figure}
+
+Hình \ref{fig:quartus-fitter} là Fitter Resource Usage Summary của cùng lần biên dịch: 1\,681 ALUT tổ hợp, 1\,203 thanh ghi, 21 khối M10K và 24 khối DSP, khớp với Bảng \ref{tab:sweep}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{quartus_fitter_resource.png}
+  \caption{Fitter Resource Usage Summary của \texttt{smx\_core}, $P = 8$, $N_{\text{SEG}} = 8$ (Quartus Prime Lite 18.1).}
+  \label{fig:quartus-fitter}
+\end{figure}
+
+Hình \ref{fig:quartus-fmax} là Fmax Summary của Timing Analyzer: 128,25 MHz ở góc 85\,°C và 126,89 MHz ở góc 0\,°C. Lấy giá trị nhỏ hơn, Fmax của seed 1 là 126,89 MHz, cao hơn mục tiêu 100 MHz.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{quartus_fmax.png}
+  \caption{Fmax Summary của \texttt{smx\_core}, $P = 8$, seed 1: mô hình Slow 1100mV 85C (trên) và Slow 1100mV 0C (dưới).}
+  \label{fig:quartus-fmax}
+\end{figure}
+
 \subsubsection{Quét tham số}
 
 Bảng \ref{tab:sweep} ghi kết quả khi đổi số lane $P$ với $N_{\text{SEG}} = 8$. Tài nguyên lấy ở seed 1. Độ trễ mỗi hàng theo công thức $2\lceil L/P \rceil + 54$ chu kỳ, đã được đối chiếu với \texttt{CYCLE\_CNT} trong mô phỏng (mục \ref{sec:sim-res}).
