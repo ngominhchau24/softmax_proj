@@ -1,0 +1,103 @@
+--------------------------------------------------------------------------------
+ Version 18.1 625
+ Copyright (C) 2018 Intel Corporation. All rights reserved.
+ Your use of Intel Corporation's design tools, logic functions
+ and other software and tools, and its AMPP partner logic
+ functions, and any output files from any of the foregoing
+ (including device programming or simulation files), and any
+ associated documentation or information is expressly subject
+ to the terms and conditions of the Intel Program License
+ Subscription Agreement, the Intel Quartus Prime License Agreement,
+ the Intel MegaCore Function License Agreement, or other
+ applicable license agreement, including, without limitation,
+ that your use is for the sole purpose of programming logic
+ devices manufactured by Intel and sold by Intel or its
+ authorized distributors.  Please refer to the applicable
+ agreement for further details.
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+ Welcome to Intel's FPGA System Console
+
+ This Tcl console provides access to the hardware modules instantiated in your
+ FPGA. You can use System Console for all of the following purposes:
+
+    * To start, stop, or step a Nios II processor
+    * To read or write Avalon Memory-Mapped (Avalon-MM) slaves using special
+     masters
+    * To sample the SOPC system clock as well as system reset signal
+    * To run JTAG loopback tests to analyze board noise problems
+    * To shift arbitrary instruction register and data register values to
+     instantiated system level debug (SLD) nodes
+
+ In addition, the directory <QuartusII Dir>/sopc_builder/system_console/scripts
+ contains Tcl files that provide miscellaneous utilities and examples of how to
+ access the functionality provided. You can include those macros in your
+ scripts by issuing Tcl source commands.
+--------------------------------------------------------------------------------
+Using master: /devices/5CSEBA6(.|ES)|5CSEMA6|..@2#USB-1#DE-SoC/(link)/JTAG/(110:132 v1 #0)/phy_0/master
+HW_PARAM = 0x10310908 : P = 8, L_MAX = 512, R_MAX = 16, N_SEG = 8, VERSION = 0x10
+  [PASS] example_L10              L=10  R=1  K=5909   cycles=59 (want 59)  mismatches=0
+  [PASS] L1_saturates_to_255      L=1   R=1  K=5909   cycles=57 (want 57)  mismatches=0
+  [PASS] K0_uniform_L64           L=64  R=2  K=0      cycles=141 (want 141)  mismatches=0
+  [PASS] one_hot_extreme_L100     L=100 R=1  K=65535  cycles=81 (want 81)  mismatches=0
+  [PASS] all_min_L33_K65535       L=33  R=2  K=65535  cycles=129 (want 129)  mismatches=0
+  [PASS] deit_L197_R2             L=197 R=2  K=5909   cycles=209 (want 209)  mismatches=0
+  [PASS] deit_L197_S0p02          L=197 R=1  K=1891   cycles=105 (want 105)  mismatches=0
+  [PASS] max_row_L512             L=512 R=1  K=1891   cycles=183 (want 183)  mismatches=0
+  [PASS] rows16_L37               L=37  R=16 K=18910  cycles=1025 (want 1025)  mismatches=0
+  [PASS] tail_L9_P_plus_1         L=9   R=3  K=12000  cycles=175 (want 175)  mismatches=0
+  [PASS] sweep_L2                 L=2   R=1  K=5909   cycles=57 (want 57)  mismatches=0
+  [PASS] sweep_L3                 L=3   R=1  K=5909   cycles=57 (want 57)  mismatches=0
+  [PASS] sweep_L4                 L=4   R=1  K=5909   cycles=57 (want 57)  mismatches=0
+  [PASS] sweep_L5                 L=5   R=1  K=5909   cycles=57 (want 57)  mismatches=0
+  [PASS] sweep_L7                 L=7   R=1  K=5909   cycles=57 (want 57)  mismatches=0
+  [PASS] sweep_L8                 L=8   R=1  K=5909   cycles=57 (want 57)  mismatches=0
+  [PASS] sweep_L9                 L=9   R=1  K=5909   cycles=59 (want 59)  mismatches=0
+  [PASS] sweep_L15                L=15  R=1  K=5909   cycles=59 (want 59)  mismatches=0
+  [PASS] sweep_L16                L=16  R=1  K=5909   cycles=59 (want 59)  mismatches=0
+  [PASS] sweep_L17                L=17  R=1  K=5909   cycles=61 (want 61)  mismatches=0
+  [PASS] sweep_L31                L=31  R=1  K=5909   cycles=63 (want 63)  mismatches=0
+  [PASS] sweep_L32                L=32  R=1  K=5909   cycles=63 (want 63)  mismatches=0
+  [PASS] sweep_L63                L=63  R=1  K=5909   cycles=71 (want 71)  mismatches=0
+  [PASS] sweep_L65                L=65  R=1  K=5909   cycles=73 (want 73)  mismatches=0
+  [PASS] sweep_L127               L=127 R=1  K=5909   cycles=87 (want 87)  mismatches=0
+  [PASS] sweep_L128               L=128 R=1  K=5909   cycles=87 (want 87)  mismatches=0
+  [PASS] sweep_L129               L=129 R=1  K=5909   cycles=89 (want 89)  mismatches=0
+  [PASS] sweep_L255               L=255 R=1  K=5909   cycles=119 (want 119)  mismatches=0
+  [PASS] sweep_L256               L=256 R=1  K=5909   cycles=119 (want 119)  mismatches=0
+  [PASS] sweep_L257               L=257 R=1  K=5909   cycles=121 (want 121)  mismatches=0
+  [PASS] sweep_L383               L=383 R=1  K=5909   cycles=151 (want 151)  mismatches=0
+  [PASS] sweep_L511               L=511 R=1  K=5909   cycles=183 (want 183)  mismatches=0
+  [PASS] sweep_L512               L=512 R=1  K=5909   cycles=183 (want 183)  mismatches=0
+  [PASS] rows16_L512_uniform      L=512 R=16 K=1891   cycles=2913 (want 2913)  mismatches=0
+  [PASS] rows16_L512_gauss        L=512 R=16 K=5909   cycles=2913 (want 2913)  mismatches=0
+  [PASS] ksweep_K1                L=197 R=1  K=1      cycles=105 (want 105)  mismatches=0
+  [PASS] ksweep_K64               L=197 R=1  K=64     cycles=105 (want 105)  mismatches=0
+  [PASS] ksweep_K255              L=197 R=1  K=255    cycles=105 (want 105)  mismatches=0
+  [PASS] ksweep_K1000             L=197 R=1  K=1000   cycles=105 (want 105)  mismatches=0
+  [PASS] ksweep_K2954             L=197 R=1  K=2954   cycles=105 (want 105)  mismatches=0
+  [PASS] ksweep_K11818            L=197 R=1  K=11818  cycles=105 (want 105)  mismatches=0
+  [PASS] ksweep_K30000            L=197 R=1  K=30000  cycles=105 (want 105)  mismatches=0
+  [PASS] ksweep_K65535            L=197 R=1  K=65535  cycles=105 (want 105)  mismatches=0
+  [PASS] all_zero_L512            L=512 R=1  K=5909   cycles=183 (want 183)  mismatches=0
+  [PASS] ramp_up_L200             L=200 R=1  K=3000   cycles=105 (want 105)  mismatches=0
+  [PASS] ramp_down_L200           L=200 R=1  K=3000   cycles=105 (want 105)  mismatches=0
+  [PASS] alternating_L128         L=128 R=1  K=20000  cycles=87 (want 87)  mismatches=0
+  [PASS] max_at_last_group_L100   L=100 R=1  K=8000   cycles=81 (want 81)  mismatches=0
+  [PASS] max_at_first_L100        L=100 R=1  K=8000   cycles=81 (want 81)  mismatches=0
+  [PASS] random00_L183_R6         L=183 R=6  K=28864  cycles=601 (want 601)  mismatches=0
+  [PASS] random01_L219_R5         L=219 R=5  K=29715  cycles=551 (want 551)  mismatches=0
+  [PASS] random02_L15_R9          L=15  R=9  K=29970  cycles=523 (want 523)  mismatches=0
+  [PASS] random03_L58_R13         L=58  R=13 K=60000  cycles=911 (want 911)  mismatches=0
+  [PASS] random04_L429_R9         L=429 R=9  K=36040  cycles=1459 (want 1459)  mismatches=0
+  [PASS] random05_L411_R2         L=411 R=2  K=7180   cycles=317 (want 317)  mismatches=0
+  [PASS] random06_L142_R10        L=142 R=10 K=8615   cycles=901 (want 901)  mismatches=0
+  [PASS] random07_L22_R16         L=22  R=16 K=33288  cycles=961 (want 961)  mismatches=0
+  [PASS] random08_L215_R16        L=215 R=16 K=55778  cycles=1729 (want 1729)  mismatches=0
+  [PASS] random09_L52_R10         L=52  R=10 K=55438  cycles=681 (want 681)  mismatches=0
+  [PASS] random10_L47_R10         L=47  R=10 K=38512  cycles=661 (want 661)  mismatches=0
+  [PASS] random11_L382_R6         L=382 R=6  K=62860  cycles=901 (want 901)  mismatches=0
+  [PASS] invalid_config_ERR       LEN=0 -> STATUS=6 (want 6 = DONE+ERR), CYCLE_CNT=0 (want 0)
+62 / 62 tests passed
+SMX_DEMO_RESULT: PASS
+WRAP_END
