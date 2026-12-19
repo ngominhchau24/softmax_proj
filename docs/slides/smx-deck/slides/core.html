@@ -1,0 +1,9 @@
+<section id="core" lang="vi" style="gap:24px">
+<div class="col" style="gap:12px">
+<p class="eyebrow">Thiết kế · RTL</p>
+<h2>Kiến trúc smx_core: 10 khối, P = 8 lane song song</h2>
+</div>
+<img class="fig" src="/_blob/aa271b45519da3e82c84235c8f8bb258" alt="Sơ đồ khối smx_core: smx_csr và smx_ctrl điều khiển; X_BUF qua smx_scale, smx_maxtree, smx_delay, smx_exp2, smx_sumacc, smx_divider, smx_norm tới Y_BUF; vẽ ở P = 8, N_SEG = 8" style="width:1355px; height:620px; align-self:center">
+<p class="small">Mỗi lane có bộ nhân K, bộ mũ PWL và bộ nhân chuẩn hoá (24 DSP ở P = 8). Một hàng mất 2·⌈L/P⌉ + 54 chu kỳ.</p>
+<aside>Lõi gồm 10 khối. smx_csr giải mã thanh ghi, smx_ctrl là FSM sinh địa chỉ và mặt nạ lane. Datapath có P lane: smx_scale nhân K, smx_maxtree tìm max nhóm, smx_exp2 tính 2 mũ d, smx_sumacc cộng tổng có hiệu chỉnh, smx_divider tính nghịch đảo, smx_norm nhân ra y. Mỗi hàng tốn 2 nhân trần L chia P chu kỳ cho hai lượt cộng 54 chu kỳ cố định, chủ yếu là bộ chia tuần tự và độ trễ pipeline.</aside>
+</section>

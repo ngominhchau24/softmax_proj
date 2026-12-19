@@ -1,0 +1,22 @@
+<section id="demo" lang="vi">
+<div class="col" style="gap:12px">
+<p class="eyebrow">Demo</p>
+<h2>Chạy trên DE10-Standard qua JTAG và System Console</h2>
+</div>
+<div class="steps">
+<p class="step">1. Nạp smx_de10.sof qua USB-Blaster</p>
+<x-connector style="width:40px; color:#1F5FAD; border-width:3px"></x-connector>
+<p class="step">2. System Console chạy smx_demo.tcl</p>
+<x-connector style="width:40px; color:#1F5FAD; border-width:3px"></x-connector>
+<p class="step">3. Ghi X_BUF, LEN, ROWS, SCALE_K rồi START</p>
+<x-connector style="width:40px; color:#1F5FAD; border-width:3px"></x-connector>
+<p class="step">4. Chờ DONE, đọc Y_BUF và CYCLE_CNT</p>
+<x-connector style="width:40px; color:#1F5FAD; border-width:3px"></x-connector>
+<p class="step">5. So với golden model, in PASS hoặc FAIL</p>
+</div>
+<div class="cards">
+<div class="card" style="--i:0"><h3>Hệ thống demo</h3><p class="text-s">JTAG to Avalon Master Bridge, smx_avalon và smx_core, clock 50 MHz. Ở 50 MHz một hàng L = 197 mất 104 chu kỳ, tức 2,08 µs.</p></div>
+<div class="card warm" style="--i:1"><h3>Kết quả trên board</h3><p class="text-s">[Log SMX_DEMO_RESULT, CYCLE_CNT đo được, ảnh chụp board]</p></div>
+</div>
+<aside>Phần demo do Tuấn làm. Thiết kế smx_de10.sof gồm cầu JTAG to Avalon Master, lớp bao smx_avalon và lõi, chạy clock 50 MHz. Script smx_demo.tcl ghi dữ liệu thử, ghi START, thăm dò DONE, đọc kết quả và CYCLE_CNT rồi so với kết quả của golden model, cuối cùng in PASS hoặc FAIL. Thời gian truyền qua JTAG lớn hơn nhiều so với thời gian tính; JTAG chỉ là đường demo, không phải cách dùng thật.</aside>
+</section>

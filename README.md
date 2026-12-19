@@ -2,7 +2,9 @@
 
 BTL môn Cấu trúc phần cứng cho giải thuật học máy (nhóm 6), hạn nộp khoảng **2026-12-21**. IP Avalon-MM slave trên Cyclone V (DE10-Standard, 5CSXFC6D6F31C6) tính softmax theo hàng cho điểm attention INT8, ra UINT8 (scale 1/256). Số học thuần số nguyên; workload mục tiêu là softmax trong self-attention của DeiT-Tiny (L = 197). Demo trên board qua JTAG + System Console, không cần Linux.
 
-## Đang ở đâu (cập nhật 2026-11-06)
+## Đang ở đâu (cập nhật 2026-12-16)
+
+**Bàn giao cuối kỳ:** việc còn lại cho báo cáo và slide, cùng các quyết định cần chốt, nằm ở **`docs/FINAL-TODO.md`**. Không chạy trên board.
 
 | Phần | Trạng thái |
 |---|---|
@@ -10,13 +12,15 @@ BTL môn Cấu trúc phần cứng cho giải thuật học máy (nhóm 6), hạ
 | Kiểm thử lõi | `tb_smx_core` PASS ở P và N_SEG = 4/8/16; 11/11 mutation bị bắt ở P = N_SEG = 8. |
 | Tổng hợp | Fitter đạt ≥ 100 MHz. P = 8: 1 681 ALUT, 24 DSP, 21 M10K, 122–134 MHz qua 3 seed. Số đầy đủ ở `docs/spec/blocks/smx_core.md` mục 6, 7. |
 | Tài liệu thiết kế | Xong nhưng **DRAFT**: người thiết kế chưa duyệt (`docs/spec/07-open-decisions.md` mục A). Chỉ `smx_exp2` là `APPROVED`. |
-| Wrapper Avalon, Platform Designer, System Console | **Chưa làm** (`rtl/avalon/`, `ip/`, `sw/` còn trống). Đây là việc của phần board. |
+| Wrapper Avalon, Platform Designer, System Console | Đã viết và biên dịch trên nhánh `quartus/de10-project` (chưa merge vào `main`), **chưa chạy trên board**. |
 | Verification chính thức | **Xong ở mức lõi.** 7 test DV và checker giao thức trong `tb/dv/`, chạy bằng `make dv`; PASS trên ModelSim ở P và N_SEG = 4/8/16. Mức bus Avalon chưa có test. Chi tiết: `tb/dv/README.md`. |
-| Báo cáo | Bản LaTeX trong `docs/report/` đã có nội dung các chương; chương 6 (kiểm thử) có kết quả, nhật ký và dạng sóng. Chương 6 dùng log và ảnh dạng sóng chụp từ ModelSim.  Còn thiếu số liệu trên board. |
+| Báo cáo | Bản LaTeX trong `docs/report/` là báo cáo tiến độ, đã có kết quả kiểm thử, log và dạng sóng ModelSim. Việc để thành bản cuối kỳ: `docs/FINAL-TODO.md` phần B. |
+| Slide | Bộ slide chính thức: **nhóm làm mới**, theo `docs/FINAL-TODO.md` phần C. `docs/slides/` là bản Chau dùng để chuẩn bị thuyết trình, chỉ để tham khảo. |
+| So sánh với phần mềm | Script và số đo ở `sw/bench/` (golden model và C, một layer DeiT-Tiny). |
 
 Trạng thái chi tiết, việc đang chờ và việc kế tiếp: **`docs/PROGRESS.md`** (đọc file này đầu tiên).
 
-`main` trùng với nhánh `rtl/smx-core`; mọi nhánh khác đã được gộp.
+Nhánh bàn giao cuối kỳ: `docs/final-handoff`, tách từ `main`. Nhánh `quartus/de10-project` chưa được gộp.
 
 ## Việc cho người nhận bàn giao
 

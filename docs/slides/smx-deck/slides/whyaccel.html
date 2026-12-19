@@ -1,0 +1,13 @@
+<section id="whyaccel" class="tone" lang="vi">
+<div class="col" style="gap:12px">
+<p class="eyebrow">So sánh với phần mềm</p>
+<h2>Accelerator cải thiện gì so với phần mềm</h2>
+</div>
+<div class="cards">
+<div class="card" style="--i:0"><h3>Nhiều việc hơn mỗi chu kỳ</h3><p class="text-s">8 phần tử mỗi chu kỳ bằng mạch chuyên dụng. CPU tốn hàng chục lệnh cho mỗi expf, quét 3 lượt và chia từng phần tử.</p></div>
+<div class="card" style="--i:1"><h3>Nhỏ, rẻ, tiết kiệm</h3><p class="text-s">1 681 ALUT và 24 DSP, một phần nhỏ của một FPGA giá rẻ, so với cả một nhân CPU vài GHz. Thước đo đúng là thông lượng trên diện tích và trên năng lượng.</p></div>
+<div class="card" style="--i:2"><h3>Nằm cạnh dữ liệu</h3><p class="text-s">Trong accelerator attention, softmax đặt cạnh GEMM INT8: điểm vào là số nguyên, y ra UINT8 đi thẳng vào A·V, không quay về host.</p></div>
+</div>
+<div class="strip">Giới hạn cần nói rõ: ở FPGA 100 MHz, lõi không thắng code C tối ưu tay trên CPU desktop về thời gian tuyệt đối. Cùng kiến trúc chạy ở xung cao hơn (ASIC) thì lợi thế chu kỳ mới thành lợi thế thời gian. So với Cortex-A9 trên cùng chip: [chưa đo]. Công suất: [chưa đo].</div>
+<aside>Vậy tại sao người ta vẫn làm accelerator. Thứ nhất, trên mỗi chu kỳ nó làm nhiều việc hơn hẳn. Thứ hai, nó rất nhỏ: chưa tới 2000 ALUT và 24 DSP, so với cả một nhân CPU vài tỉ transistor tiêu thụ vài watt; nên so thông lượng trên diện tích và năng lượng. Thứ ba, trong một accelerator attention thật, softmax nằm ngay cạnh khối nhân ma trận INT8, dữ liệu không phải đi ra host. Phải nói thẳng giới hạn: FPGA chạy xung thấp nên thời gian tuyệt đối không thắng laptop; đối thủ công bằng ở mức hệ thống là Cortex-A9 trên cùng chip, việc này chưa đo.</aside>
+</section>

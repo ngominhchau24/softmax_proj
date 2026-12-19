@@ -1,0 +1,24 @@
+<section id="status" class="tone" lang="vi">
+<div class="col" style="gap:12px">
+<p class="eyebrow">Tình hình</p>
+<h2>Đã làm được và việc tiếp theo</h2>
+</div>
+<div class="cards">
+<div class="card" style="--i:0"><h3>Đã xong</h3>
+<ul class="list">
+<li>Thuật toán, golden model bit-exact, đặc tả v1.0</li>
+<li>RTL smx_core 10 khối, đạt trên 100 MHz sau Fitter</li>
+<li>Kiểm thử lõi: 7 testcase, 13/13 lỗi cài bị bắt</li>
+<li>Lớp bao Avalon và hệ thống DE10 đã biên dịch</li>
+</ul></div>
+<div class="card warm" style="--i:1"><h3>Còn lại</h3>
+<ul class="list">
+<li>Chạy demo trên board, đo thời gian thật</li>
+<li>Kiểm thử ở mức bus Avalon</li>
+<li>Độ chính xác trên DeiT-Tiny (E1, E2)</li>
+<li>So với Cortex-A9 trên cùng chip</li>
+</ul></div>
+</div>
+<div class="strip">Hướng phát triển: cho lượt 1 của hàng sau chồng lên lượt 2 của hàng trước để giấu 54 chu kỳ cố định; masking cho decoder; mở rộng sang sigmoid và GELU.</div>
+<aside>Tóm tắt tình hình. Phần lõi đã xong trọn: thuật toán, RTL, kiểm thử, tổng hợp. Hệ thống trên board đã biên dịch. Việc còn lại là chạy trên board, kiểm thử mức bus và đánh giá trên DeiT-Tiny. Hướng phát triển đáng giá nhất là chồng lượt giữa các hàng: hiện 54 trong 104 chu kỳ mỗi hàng là chi phí cố định, chồng lượt có thể gần gấp đôi thông lượng ở L = 197. Cập nhật slide này theo tình hình thực tế trước buổi trình bày.</aside>
+</section>

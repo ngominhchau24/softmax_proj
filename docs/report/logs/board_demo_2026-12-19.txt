@@ -1,0 +1,52 @@
+--------------------------------------------------------------------------------
+ Version 18.1 625
+ Copyright (C) 2018 Intel Corporation. All rights reserved.
+ Your use of Intel Corporation's design tools, logic functions
+ and other software and tools, and its AMPP partner logic
+ functions, and any output files from any of the foregoing
+ (including device programming or simulation files), and any
+ associated documentation or information is expressly subject
+ to the terms and conditions of the Intel Program License
+ Subscription Agreement, the Intel Quartus Prime License Agreement,
+ the Intel MegaCore Function License Agreement, or other
+ applicable license agreement, including, without limitation,
+ that your use is for the sole purpose of programming logic
+ devices manufactured by Intel and sold by Intel or its
+ authorized distributors.  Please refer to the applicable
+ agreement for further details.
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+ Welcome to Intel's FPGA System Console
+
+ This Tcl console provides access to the hardware modules instantiated in your
+ FPGA. You can use System Console for all of the following purposes:
+
+    * To start, stop, or step a Nios II processor
+    * To read or write Avalon Memory-Mapped (Avalon-MM) slaves using special
+     masters
+    * To sample the SOPC system clock as well as system reset signal
+    * To run JTAG loopback tests to analyze board noise problems
+    * To shift arbitrary instruction register and data register values to
+     instantiated system level debug (SLD) nodes
+
+ In addition, the directory <QuartusII Dir>/sopc_builder/system_console/scripts
+ contains Tcl files that provide miscellaneous utilities and examples of how to
+ access the functionality provided. You can include those macros in your
+ scripts by issuing Tcl source commands.
+--------------------------------------------------------------------------------
+Using master: /devices/5CSEBA6(.|ES)|5CSEMA6|..@2#USB-1#DE-SoC/(link)/JTAG/(110:132 v1 #0)/phy_0/master
+HW_PARAM = 0x10310908 : P = 8, L_MAX = 512, R_MAX = 16, N_SEG = 8, VERSION = 0x10
+  [PASS] example_L10              L=10  R=1  K=5909   cycles=59 (want 59)  mismatches=0
+  [PASS] L1_saturates_to_255      L=1   R=1  K=5909   cycles=57 (want 57)  mismatches=0
+  [PASS] K0_uniform_L64           L=64  R=2  K=0      cycles=141 (want 141)  mismatches=0
+  [PASS] one_hot_extreme_L100     L=100 R=1  K=65535  cycles=81 (want 81)  mismatches=0
+  [PASS] all_min_L33_K65535       L=33  R=2  K=65535  cycles=129 (want 129)  mismatches=0
+  [PASS] deit_L197_R2             L=197 R=2  K=5909   cycles=209 (want 209)  mismatches=0
+  [PASS] deit_L197_S0p02          L=197 R=1  K=1891   cycles=105 (want 105)  mismatches=0
+  [PASS] max_row_L512             L=512 R=1  K=1891   cycles=183 (want 183)  mismatches=0
+  [PASS] rows16_L37               L=37  R=16 K=18910  cycles=1025 (want 1025)  mismatches=0
+  [PASS] tail_L9_P_plus_1         L=9   R=3  K=12000  cycles=175 (want 175)  mismatches=0
+  [PASS] invalid_config_ERR       LEN=0 -> STATUS=6 (want 6 = DONE+ERR), CYCLE_CNT=0 (want 0)
+11 / 11 tests passed
+SMX_DEMO_RESULT: PASS
+WRAP_END

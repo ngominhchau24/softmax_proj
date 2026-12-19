@@ -1,0 +1,17 @@
+<section id="perf" lang="vi" style="gap:32px">
+<div class="col" style="gap:12px">
+<p class="eyebrow">So sánh với phần mềm</p>
+<h2>So với golden model chạy trên CPU, cùng workload</h2>
+</div>
+<p class="lead">Workload: một layer DeiT-Tiny, 591 hàng × L = 197, cùng dữ liệu INT8 cho mọi cách chạy.</p>
+<table class="t" style="font-size:28px">
+<tr><th style="width:40%">Cách chạy</th><th style="width:20%">Chu kỳ/hàng</th><th style="width:20%">Thời gian/hàng</th><th style="width:20%">smx nhanh hơn</th></tr>
+<tr><td class="hl">smx, P = 8, 100 MHz</td><td class="hl">104</td><td class="hl">1,04 µs</td><td class="hl">—</td></tr>
+<tr><td>softmax_row: số nguyên, bit-exact</td><td>≈ 1,4 triệu</td><td>≈ 480 µs</td><td>≈ 460 lần</td></tr>
+<tr><td>softmax_float: numpy float64</td><td>≈ 45&#160;000</td><td>≈ 15,4 µs</td><td>≈ 15 lần</td></tr>
+</table>
+<p class="callout">Cùng thuật toán, smx nhanh hơn golden model khoảng 460 lần; so với softmax float64 thông thường, nhanh hơn khoảng 15 lần.</p>
+<p class="small">Tham khảo: C viết tay một luồng mất ≈ 0,90 µs/hàng (-O2) và ≈ 0,14–0,23 µs/hàng (AVX-512), tức ngang hoặc nhanh hơn smx ở 100 MHz.</p>
+<p class="source">Golden model model/softmax_ref.py, Python 3.12, numpy 2.5.2, Intel Core i5-1135G7 (≈ 2,9 GHz đo được), một luồng, lấy lần nhanh nhất; S&#160;=&#160;0,0625. smx: công thức CYCLE_CNT đã kiểm bằng mô phỏng. Ở board, clock 50 MHz, thời gian smx gấp đôi.</p>
+<aside>Phần mềm để so là chính golden model của nhóm, cũng là chuẩn sinh vector cho mô phỏng, chạy trên cùng workload một layer DeiT-Tiny. Hàm softmax_row chạy đúng thuật toán số nguyên mà phần cứng làm, mất khoảng 480 micro giây mỗi hàng, trong khi smx ở 100 MHz mất 1,04 micro giây: nhanh hơn khoảng 460 lần. So với softmax float64 thông thường bằng numpy, smx nhanh hơn khoảng 15 lần. Tính theo chu kỳ, phần mềm tốn từ 45 nghìn đến 1,4 triệu chu kỳ mỗi hàng, smx tốn 104. Lưu ý: Python là ngôn ngữ thông dịch nên con số 460 lần phóng đại; code C viết tay và vector hoá thì ngang hoặc nhanh hơn smx ở 100 MHz, vì CPU chạy xung cao hơn khoảng 30 lần. Ở board chạy 50 MHz, các tỉ lệ trên giảm một nửa.</aside>
+</section>

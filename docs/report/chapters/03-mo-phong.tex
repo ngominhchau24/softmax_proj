@@ -1,6 +1,6 @@
 \section{Mô phỏng thiết kế}
 
-Phần này trình bày kế hoạch kiểm thử lõi, môi trường và bộ testcase của nhóm kiểm thử, kết quả mô phỏng, rồi đến kết quả tổng hợp trên FPGA.
+Phần này trình bày kế hoạch kiểm thử lõi, môi trường và bộ testcase, kết quả mô phỏng, rồi đến kết quả tổng hợp trên FPGA và so sánh với phần mềm.
 
 \subsection{Golden model làm chuẩn so sánh}
 
@@ -24,7 +24,7 @@ Tài liệu yêu cầu đề xuất bốn khẳng định: lệnh START khi BUSY
 
 \subsection{Môi trường kiểm thử}
 
-Đối tượng kiểm thử là lõi \texttt{smx\_core}. Lõi chỉ được điều khiển qua cổng \texttt{acc\_*}, theo đúng trình tự mà phần mềm sẽ dùng: ghi X\_BUF, LEN, ROWS và SCALE\_K, ghi START, chờ DONE rồi đọc Y\_BUF. Môi trường kiểm thử đặt trong thư mục \texttt{tb/dv/}, tách khỏi các testbench tự kiểm của người thiết kế, và gồm bốn thành phần:
+Đối tượng kiểm thử là lõi \texttt{smx\_core}. Lõi chỉ được điều khiển qua cổng \texttt{acc\_*}, theo đúng trình tự mà phần mềm sẽ dùng: ghi X\_BUF, LEN, ROWS và SCALE\_K, ghi START, chờ DONE rồi đọc Y\_BUF. Môi trường kiểm thử đặt trong thư mục \texttt{tb/dv/}, tách khỏi các testbench tự kiểm của từng khối RTL, và gồm bốn thành phần:
 \begin{itemize}
   \item mô hình bus cho cổng \texttt{acc\_*};
   \item scoreboard, đọc vector sinh từ golden model và so sánh kết quả;
@@ -55,7 +55,7 @@ Bộ kiểm thử gồm bảy testcase, liệt kê trong Bảng \ref{tab:dv-test
 7 & \texttt{corner}  & VER-01, ARI-05, ARI-06, FUN-02 & Tổng của hàng ở cận dưới $2^{14}$ và cận trên $2^{24}$; giá trị lớn nhất nhảy 254 đơn vị; mọi độ dài hàng từ 1 đến 512 \\
 \bottomrule
 \end{tabular}
-\caption{Bộ testcase của nhóm kiểm thử. Tên đầy đủ có tiền tố \texttt{tb\_smx\_dv\_}.}
+\caption{Bộ testcase. Tên đầy đủ có tiền tố \texttt{tb\_smx\_dv\_}.}
 \label{tab:dv-tests}
 \end{table}
 
@@ -98,7 +98,7 @@ Tổng             & 458\,837 & & Đạt \\
 \label{tab:dv-results}
 \end{table}
 
-Bộ test được chạy lại trên ModelSim ở các giá trị tham số khác; kết quả ghi ở Bảng \ref{tab:dv-sweep}. Testcase \texttt{corner} thực hiện 146\,339 phép so ở $P = 4$ và 145\,863 phép so ở $P = 16$, và chạy đủ 512/512 độ dài hàng ở mọi tổ hợp. Riêng test ngẫu nhiên được chạy thêm với seed 2 và 3 ở cấu hình mặc định, và đều đạt. Testbench tự kiểm của người thiết kế, \texttt{tb\_smx\_core}, cũng đạt trên cùng trình mô phỏng, với 783 lần chạy và 354\,324 phần tử $Y$ được so sánh.
+Bộ test được chạy lại trên ModelSim ở các giá trị tham số khác; kết quả ghi ở Bảng \ref{tab:dv-sweep}. Testcase \texttt{corner} thực hiện 146\,339 phép so ở $P = 4$ và 145\,863 phép so ở $P = 16$, và chạy đủ 512/512 độ dài hàng ở mọi tổ hợp. Riêng test ngẫu nhiên được chạy thêm với seed 2 và 3 ở cấu hình mặc định, và đều đạt. Testbench tự kiểm của toàn lõi, \texttt{tb\_smx\_core}, cũng đạt trên cùng trình mô phỏng, với 783 lần chạy và 354\,324 phần tử $Y$ được so sánh.
 
 \begin{table}[htbp]
 \centering
@@ -120,26 +120,26 @@ $P$ & $N_{\text{SEG}}$ & \texttt{sanity} & \texttt{ver02} & \texttt{proto} & \te
 
 Về độ trễ, \texttt{CYCLE\_CNT} khớp công thức $R \cdot (2\lceil L/P \rceil + 54) + 1$ ở mọi cặp $(L, R)$ đã chạy, và không phụ thuộc vào dữ liệu hay hệ số $K$. Với $L = 512$, một hàng mất 310, 182 và 118 chu kỳ lần lượt ở $P = 4$, 8 và 16. Các giá trị này nằm trong giới hạn $2\lceil L/P \rceil + 64$ của yêu cầu, tương ứng là 320, 192 và 128 chu kỳ.
 
-\subsection{Nhật ký mô phỏng}
+\subsection{Log mô phỏng}
 
-Mỗi testcase in ba dòng vào nhật ký: cấu hình của lần chạy, thống kê của bộ kiểm giao thức, và dòng kết luận bắt đầu bằng \texttt{TB\_RESULT} kèm số phép so và khối lượng đã chạy. Lệnh \texttt{make dv} chạy cả bộ rồi gom các dòng kết luận lại. Các nhật ký dưới đây lấy từ lần chạy trên ModelSim ở cấu hình mặc định và là nguồn của các số trong Bảng \ref{tab:dv-results}; dấu \texttt{\#} ở đầu dòng do ModelSim thêm vào.
+Mỗi testcase in ba dòng vào log: cấu hình của lần chạy, thống kê của bộ kiểm giao thức, và dòng kết luận bắt đầu bằng \texttt{TB\_RESULT} kèm số phép so và khối lượng đã chạy. Lệnh \texttt{make dv} chạy cả bộ rồi gom các dòng kết luận lại. Các log dưới đây lấy từ lần chạy trên ModelSim ở cấu hình mặc định và là nguồn của các số trong Bảng \ref{tab:dv-results}; dấu \texttt{\#} ở đầu dòng do ModelSim thêm vào.
 
-\noindent\textit{Tổng kết của \texttt{make dv}:}
+\noindent\textit{Tổng kết của make dv:}
 \lstinputlisting{logs/dv_suite_p8_n8.txt}
 
 Với từng testcase, phần trích gồm ba dòng nói trên, thời điểm kết thúc mô phỏng và dòng tổng kết của ModelSim. Trong dòng thống kê của bộ kiểm giao thức, bốn số lần lượt là số lệnh START đã thấy, số lệnh START khi BUSY, số lệnh START với LEN hoặc ROWS sai, và số lệnh đọc đã được kiểm không chứa X. Riêng \texttt{proto} có 5 lệnh START khi BUSY và 7 lệnh START với cấu hình sai, đúng bằng số tình huống mà test tạo ra.
 
-\smxlog{dv_sanity.txt}{Nhật ký của \texttt{tb\_smx\_dv\_sanity}:}
-\smxlog{dv_ver02.txt}{Nhật ký của \texttt{tb\_smx\_dv\_ver02}:}
-\smxlog{dv_proto.txt}{Nhật ký của \texttt{tb\_smx\_dv\_proto}:}
-\smxlog{dv_latency.txt}{Nhật ký của \texttt{tb\_smx\_dv\_latency}:}
-\smxlog{dv_reg.txt}{Nhật ký của \texttt{tb\_smx\_dv\_reg}:}
-\smxlog{dv_random.txt}{Nhật ký của \texttt{tb\_smx\_dv\_random}:}
-\smxlog{dv_corner.txt}{Nhật ký của \texttt{tb\_smx\_dv\_corner}:}
+\smxlog{dv_sanity.txt}{Log của tb\_smx\_dv\_sanity:}
+\smxlog{dv_ver02.txt}{Log của tb\_smx\_dv\_ver02:}
+\smxlog{dv_proto.txt}{Log của tb\_smx\_dv\_proto:}
+\smxlog{dv_latency.txt}{Log của tb\_smx\_dv\_latency:}
+\smxlog{dv_reg.txt}{Log của tb\_smx\_dv\_reg:}
+\smxlog{dv_random.txt}{Log của tb\_smx\_dv\_random:}
+\smxlog{dv_corner.txt}{Log của tb\_smx\_dv\_corner:}
 
 \subsection{Kiểm chứng khả năng bắt lỗi}
 
-Một bộ test chỉ có giá trị khi nó phát hiện được lỗi. Để kiểm chứng điều này, mười ba lỗi được cố ý cài vào bản sao của mã RTL, mỗi lần một lỗi, rồi testcase phụ trách phần tương ứng được chạy lại. Cả mười ba lỗi đều bị phát hiện (Bảng \ref{tab:dv-mutation}). Lỗi thứ 13, làm mất bit cao nhất của $\mathit{Rcp}$, chỉ lộ ra khi tổng của hàng bằng đúng $2^{14}$: nó lọt qua \texttt{ver02} và chỉ bị \texttt{corner} phát hiện, đây là lý do testcase này được bổ sung. Phần này chạy bằng Verilator 5.020 ở $P = 8$, $N_{\text{SEG}} = 8$; mã RTL trong kho mã không bị thay đổi.
+Để kiểm tra bộ test có phát hiện được lỗi hay không, mười ba lỗi được cố ý cài vào bản sao của mã RTL, mỗi lần một lỗi, rồi testcase phụ trách phần tương ứng được chạy lại. Cả mười ba lỗi đều bị phát hiện (Bảng \ref{tab:dv-mutation}). Lỗi thứ 13, làm mất bit cao nhất của $\mathit{Rcp}$, chỉ lộ ra khi tổng của hàng bằng đúng $2^{14}$; \texttt{ver02} không thấy lỗi này, chỉ \texttt{corner} bắt được, nên testcase \texttt{corner} được bổ sung. Phần này chạy bằng Verilator 5.020 ở $P = 8$, $N_{\text{SEG}} = 8$; mã RTL trong kho mã không bị thay đổi.
 
 \begin{table}[htbp]
 \centering
@@ -165,38 +165,6 @@ Một bộ test chỉ có giá trị khi nó phát hiện được lỗi. Để 
 \end{tabular}
 \caption{Các lỗi cố ý cài vào bản sao RTL và testcase phát hiện.}
 \label{tab:dv-mutation}
-\end{table}
-
-\subsection{Truy vết yêu cầu}
-
-Bảng \ref{tab:dv-trace} liên kết từng yêu cầu kiểm được ở mức lõi với testcase tương ứng. Các yêu cầu về bus Avalon chưa được kiểm: lớp bao \texttt{smx\_avalon} đã có, nhưng testbench ở mức bus chưa được viết.
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{lp{6.5cm}p{3.4cm}l}
-\toprule
-Yêu cầu & Nội dung & Testcase & Trạng thái \\
-\midrule
-VER-01 & Khớp bit-exact với golden model & cả bảy test & Đạt \\
-VER-02 & Danh sách kịch bản tối thiểu & \texttt{ver02} & Đạt \\
-VER-03 & Khẳng định giao thức & \texttt{proto}, bộ kiểm giao thức & Đạt ở mức lõi \\
-VER-04 & \texttt{CYCLE\_CNT} theo công thức độ trễ & \texttt{latency} & Đạt \\
-FUN-01, 02 & Tính đúng với $L$, $R$ lập trình được & \texttt{ver02}, \texttt{random} & Đạt \\
-FUN-03 & Phần tử $i \ge L$ không ảnh hưởng kết quả & \texttt{ver02} & Đạt \\
-FUN-04 & Cấu hình sai: không chạy, DONE và ERR lên & \texttt{proto} & Đạt \\
-FUN-05 & Kết quả không phụ thuộc lần chạy trước & \texttt{random}, \texttt{proto} & Đạt \\
-IF-03 & \texttt{byteenable} khi ghi & \texttt{reg} & Đạt \\
-IF-07 & Đóng gói little-endian, 4 phần tử mỗi word & \texttt{reg} & Đạt \\
-IF-08 & Địa chỉ không định nghĩa đọc 0, ghi bị bỏ qua & \texttt{reg} & Đạt \\
-IF-09 & Truy cập khi BUSY & \texttt{proto} & Đạt \\
-PRF-03 & Độ trễ mỗi hàng $\le 2\lceil L/P \rceil + 64$ & \texttt{latency} & Đạt \\
-ARI-05, 06 & Cận của tổng, độ rộng của $\mathit{Rcp}$ & \texttt{corner} & Đạt \\
-IF-01, 02, 11 & Bus Avalon-MM, khai báo component & chưa có test mức bus & [Chưa đo] \\
-\bottomrule
-\end{tabular}
-\caption{Truy vết yêu cầu sang testcase.}
-\label{tab:dv-trace}
 \end{table}
 
 \subsection{Dạng sóng minh hoạ}
@@ -256,7 +224,7 @@ Các Hình \ref{fig:dv-sanity} đến \ref{fig:dv-random} là ảnh chụp cửa
 
 \subsection{Giới hạn của kết quả}
 
-Kết quả trên có ba giới hạn. Thứ nhất, kiểm thử dừng ở ranh giới của lõi: khẳng định ``không có X hoặc Z khi \texttt{readdatavalid}'' mới được kiểm ở dạng tương đương trên \texttt{acc\_readdata}, chưa qua bus Avalon. Thứ hai, độ phủ đã đo là độ phủ chức năng theo danh sách kịch bản; độ phủ mã chưa được đo, vì phiên bản ModelSim đang dùng không hỗ trợ. Thứ ba, phần cài lỗi chạy trên Verilator, một trình mô phỏng hai trạng thái, nên không phản ánh các lỗi chỉ lộ ra qua giá trị X.
+Kiểm thử dừng ở ranh giới của lõi: khẳng định ``không có X hoặc Z khi \texttt{readdatavalid}'' mới được kiểm ở dạng tương đương trên \texttt{acc\_readdata}, chưa qua bus Avalon. Độ phủ đã đo là độ phủ chức năng theo danh sách kịch bản; độ phủ mã chưa đo được vì phiên bản ModelSim đang dùng không hỗ trợ. Phần cài lỗi chạy trên Verilator, một trình mô phỏng hai trạng thái, nên không bắt được các lỗi chỉ lộ ra qua giá trị X.
 
 \subsection{Kết quả tổng hợp trên FPGA}
 \label{sec:synth}
@@ -297,7 +265,7 @@ Bảng \ref{tab:sweep} ghi kết quả khi đổi số lane $P$ với $N_{\text{
 \toprule
 $P$ & ALM & ALUT & Thanh ghi & M10K & DSP & Fmax, seed 1 / 2 / 3 (MHz) & Chu kỳ/hàng \\
 \midrule
-4  &    645 &    991 &    860 & 18 & 12 & 148,81 / [Chưa đo] / [Chưa đo] & 310 \\
+4  &    645 &    991 &    860 & 18 & 12 & 148,81 / 148,24 / 138,03 & 310 \\
 8  & 1\,035 & 1\,681 & 1\,211 & 21 & 24 & 122,09 / 129,87 / 134,41 & 182 \\
 16 & 1\,821 & 2\,994 & 2\,011 & 33 & 48 & 108,57 / 112,94 / 107,83 & 118 \\
 \bottomrule
@@ -321,6 +289,83 @@ Việc quét $N_{\text{SEG}} \in \{4, 16\}$ qua Fitter chưa được thực hi�
 
 Mục tiêu tần số 100 MHz đạt ở mọi lần chạy, sát nhất là 107,83 MHz ở $P = 16$. Mục tiêu tài nguyên của môn học, tổng ALUT và DSP trên 1000, đạt ở cả ba giá trị $P$; sát nhất là $P = 4$ với 991 ALUT và 12 DSP. Tăng $P$ gấp đôi làm số ALUT tăng khoảng 1,7 đến 1,8 lần và giảm gần một nửa số chu kỳ của hai lượt quét, nhưng phần cố định 54 chu kỳ mỗi hàng không đổi, nên lợi ích về độ trễ giảm dần với hàng ngắn.
 
-Kết quả có hai giới hạn. Thứ nhất, Fmax chỉ phản ánh các đường từ thanh ghi tới thanh ghi, vì tệp ràng buộc chỉ khai báo clock; các cổng \texttt{acc\_*} và \texttt{rst\_n} chưa được ràng buộc. Thứ hai, Fmax giữa các seed chênh nhau tới khoảng 10\% ở $P = 8$, nên mọi so sánh giữa hai phương án phải dựa trên nhiều seed; riêng $P = 4$ mới có một seed.
+Fmax chỉ phản ánh các đường từ thanh ghi tới thanh ghi, vì tệp ràng buộc chỉ khai báo clock; các cổng \texttt{acc\_*} và \texttt{rst\_n} chưa được ràng buộc. Fmax giữa các seed chênh nhau tới khoảng 10\% ở $P = 8$, nên so sánh hai phương án cần chạy nhiều seed.
 
-Số liệu về sai số của thuật toán đo bằng golden model và đã nêu ở mục \ref{sec:err}. Hệ thống demo gồm JTAG to Avalon Master Bridge và \texttt{smx} đã biên dịch thành công cho DE10-Standard với clock 50 MHz. Tài nguyên và timing của toàn hệ thống chưa được ghi lại, và thiết kế chưa chạy trên board, nên các số liệu đó để là [Chưa đo].
+Số liệu về sai số của thuật toán đo bằng golden model và đã nêu ở mục \ref{sec:err}. Hệ thống demo gồm JTAG to Avalon Master Bridge và \texttt{smx} đã biên dịch thành công cho DE10-Standard với clock 50 MHz. Tài nguyên và timing của toàn hệ thống không được ghi lại.
+
+\subsection{Chạy trên board}
+\label{sec:board}
+
+Tệp \texttt{smx\_de10.sof} được nạp vào FPGA Cyclone V của kit DE10-Standard qua USB-Blaster II bằng Quartus Programmer. Sau đó script \texttt{sw/system\_console/smx\_demo.tcl} chạy trong System Console, dùng JTAG to Avalon Master Bridge để ghi dữ liệu, ghi START, thăm dò bit DONE và đọc lại Y\_BUF; kết quả được so với vector sinh từ golden model. Giá trị đọc ra từ \texttt{HW\_PARAM} là \texttt{0x10310908}, tức $P = 8$, $L_{\max} = 512$, $R_{\max} = 16$, $N_{\text{SEG}} = 8$, phiên bản 0x10, đúng với bản thiết kế.
+
+Cả 11 test đạt (Bảng \ref{tab:board}): 10 test dữ liệu không có phần tử nào lệch so với golden model, và \texttt{CYCLE\_CNT} đọc từ board bằng đúng công thức $R \cdot (2\lceil L/P \rceil + 54) + 1$ ở mọi test. Test cuối ghi $\text{LEN} = 0$ rồi START: board trả STATUS bằng 6 (DONE và ERR) và \texttt{CYCLE\_CNT} bằng 0, giống kết quả mô phỏng. Khi đó \texttt{LEDR[1]} và \texttt{LEDR[2]} sáng; nhấn \texttt{KEY[0]} thì các đèn tắt và thanh ghi về 0. Log gốc là tệp \texttt{board\_demo\_2026-12-19.txt} trong thư mục \texttt{docs/report/logs}.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Test & $L$ & $R$ & $K$ & \texttt{CYCLE\_CNT} & Lệch golden & Khớp float64 & Lệch float64 (LSB) \\
+\midrule
+example\_L10 & 10 & 1 & 5909 & 59 & 0 & 10/10 & 0,46 \\
+L1\_saturates\_to\_255 & 1 & 1 & 5909 & 57 & 0 & 1/1 & 1,00 \\
+K0\_uniform\_L64 & 64 & 2 & 0 & 141 & 0 & 128/128 & 0,00 \\
+one\_hot\_extreme\_L100 & 100 & 1 & 65\,535 & 81 & 0 & 100/100 & 1,00 \\
+all\_min\_L33\_K65535 & 33 & 2 & 65\,535 & 129 & 0 & 66/66 & 0,24 \\
+deit\_L197\_R2 & 197 & 2 & 5909 & 209 & 0 & 394/394 & 0,50 \\
+deit\_L197\_S0p02 & 197 & 1 & 1891 & 105 & 0 & 197/197 & 0,50 \\
+max\_row\_L512 & 512 & 1 & 1891 & 183 & 0 & 512/512 & 0,50 \\
+rows16\_L37 & 37 & 16 & 18\,910 & 1\,025 & 0 & 591/592 & 0,76 \\
+tail\_L9\_P\_plus\_1 & 9 & 3 & 12\,000 & 175 & 0 & 27/27 & 1,00 \\
+\bottomrule
+\end{tabular}
+\caption{Mười test dữ liệu trên board. \texttt{CYCLE\_CNT} bằng giá trị theo công thức ở cả mười dòng. ``Lệch golden'' là số phần tử $Y$ khác golden model; ``Khớp float64'' là số phần tử bằng softmax float64 (numpy) nhân 256 rồi làm tròn; ``Lệch float64'' là độ lệch lớn nhất, tính bằng LSB.}
+\label{tab:board}
+\end{table}
+
+Hình \ref{fig:board-photo} là ảnh chụp lần chạy này: kit DE10-Standard nối với máy tính qua cáp USB-Blaster II, cửa sổ Tcl Console của System Console hiển thị 11 dòng kết quả và dòng \texttt{SMX\_DEMO\_RESULT: PASS}, và các đèn LED đỏ trên board đang sáng.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{board_demo_photo.jpg}
+  \caption{Chạy \texttt{smx\_demo.tcl} trên kit DE10-Standard ngày 19/12/2026: kết quả hiện trong System Console, thiết kế đã nạp trên FPGA.}
+  \label{fig:board-photo}
+\end{figure}
+
+\paragraph{So sánh với phần mềm.} Cùng bộ dữ liệu của mười test được tính lại bằng softmax float64 của numpy (hệ số $S = K / (2^{16}\log_2 e)$) để so với kết quả đọc từ board, ở Bảng \ref{tab:board}. Trong 2\,027 phần tử, 2\,026 phần tử bằng softmax float64 sau khi làm tròn về thang 1/256. Độ lệch lớn nhất là 0,5 LSB ở các hàng dài và dữ liệu ngẫu nhiên, đúng với phần sai số làm tròn đầu ra. Hai test có độ lệch tới 1,00 LSB là hàng một phần tử và hàng one-hot: xác suất bằng 1 tương ứng 256, nhưng đầu ra UINT8 bão hoà ở 255, nên đây là hệ quả của định dạng, không phải sai số tính toán. Test \texttt{rows16\_L37} có một phần tử khác float64, với độ lệch 0,76 LSB; nhóm chưa phân tích riêng phần tử này. Với golden model số nguyên, board không lệch phần tử nào.
+
+Về thời gian, \texttt{CYCLE\_CNT} đo trên board cho 209 chu kỳ với hai hàng $L = 197$, tức khoảng 104,5 chu kỳ mỗi hàng, đúng với số 104 dùng ở Bảng \ref{tab:sw}. Như vậy phần so sánh tốc độ với phần mềm dựa trên số chu kỳ đã được xác nhận bằng phần cứng thật; thời gian tuyệt đối trên board chưa được đo.
+
+Kết quả này cho thấy đường truy cập qua bus Avalon-MM hoạt động đúng trên phần cứng, nhưng đây chưa phải test mức bus theo từng chu kỳ. Các số đo trên board chỉ gồm tính đúng và số chu kỳ; thời gian chạy thật, công suất và tài nguyên toàn hệ thống chưa được đo.
+
+\subsection{So sánh với phần mềm}
+\label{sec:sw}
+
+\subsubsection{Điều kiện đo}
+
+Workload gồm 591 hàng (bằng một lớp attention của DeiT-Tiny), mỗi hàng $L = 197$, dữ liệu INT8 ngẫu nhiên, $S = 0{,}0625$. Phần mềm chạy một luồng trên Intel Core i5-1135G7 (xung đo được khoảng 2,9 đến 3,3 GHz), lấy lần nhanh nhất; số chu kỳ CPU được ước lượng từ xung đo được. Số của \texttt{smx} lấy từ công thức $\texttt{CYCLE\_CNT} = R \cdot (2\lceil L/P \rceil + 54) + 1$ đã đối chiếu bằng mô phỏng và bằng \texttt{CYCLE\_CNT} đọc từ board (mục \ref{sec:board}), tính ở 100 MHz; thời gian không đo bằng đồng hồ trên board. Script đo nằm ở \texttt{sw/bench}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{p{5.6cm}lll}
+\toprule
+Cách chạy & Thời gian/hàng & Chu kỳ/hàng & \texttt{smx} nhanh hơn \\
+\midrule
+\texttt{smx}, $P = 8$, 100 MHz & 1,04 µs & 104 & --- \\
+Golden model, số nguyên (Python) & 470--480 µs & $\approx$ 1,4 triệu & $\approx$ 460 lần \\
+Golden model, float64 (numpy) & 15,3--15,5 µs & $\approx$ 45\,000 & $\approx$ 15 lần \\
+C \texttt{-O2}, vô hướng & 0,90--0,98 µs & $\approx$ 3\,000 & $\approx$ 1 lần \\
+C \texttt{-O3}, AVX-512 & 0,14--0,23 µs & $\approx$ 460--770 & chậm hơn 4,5--7 lần \\
+\bottomrule
+\end{tabular}
+\caption{Thời gian một hàng softmax $L = 197$ của \texttt{smx} và phần mềm.}
+\label{tab:sw}
+\end{table}
+
+\subsubsection{Đánh giá}
+
+Xét số chu kỳ, \texttt{smx} cần ít hơn mọi cách chạy phần mềm, từ khoảng 4,5 đến 13\,000 lần. Xét thời gian tuyệt đối, \texttt{smx} nhanh hơn golden model khoảng 460 lần và softmax float64 của numpy khoảng 15 lần, nhưng chỉ ngang mã C thường và chậm hơn mã C vector hoá, vì CPU chạy ở xung cao hơn FPGA khoảng 30 lần. Con số 460 lần bị phóng đại do Python thông dịch, nên lấy mốc 15 lần làm so sánh.
+
+Lý do làm bộ tăng tốc là: xử lý 8 phần tử mỗi chu kỳ; tài nguyên nhỏ (1\,681 ALUT và 24 DSP so với một nhân CPU); và có thể đặt cạnh khối nhân ma trận INT8 trong cùng pipeline attention. Phép đo có giới hạn: đây là micro-benchmark trên một máy tính xách tay; công suất và so sánh với Cortex-A9 trên cùng chip chưa được đo.
