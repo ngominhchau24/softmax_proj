@@ -300,6 +300,15 @@ Tệp \texttt{smx\_de10.sof} được nạp vào FPGA Cyclone V của kit DE10-S
 
 Cả 11 test đạt (Bảng \ref{tab:board}): 10 test dữ liệu không có phần tử nào lệch so với golden model, và \texttt{CYCLE\_CNT} đọc từ board bằng đúng công thức $R \cdot (2\lceil L/P \rceil + 54) + 1$ ở mọi test. Test cuối ghi $\text{LEN} = 0$ rồi START: board trả STATUS bằng 6 (DONE và ERR) và \texttt{CYCLE\_CNT} bằng 0, giống kết quả mô phỏng. Khi đó \texttt{LEDR[1]} và \texttt{LEDR[2]} sáng; nhấn \texttt{KEY[0]} thì các đèn tắt và thanh ghi về 0. Log gốc là tệp \texttt{board\_demo\_2026-12-19.txt} trong thư mục \texttt{docs/report/logs}.
 
+Hình \ref{fig:board-console} là nguyên văn log in ra trong Tcl Console của System Console sau lệnh \texttt{source smx\_demo.tcl}, gồm dòng cấu hình đọc từ \texttt{HW\_PARAM}, 11 dòng kết quả và dòng \texttt{SMX\_DEMO\_RESULT: PASS}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{board_demo_console.png}
+  \caption{Log của \texttt{smx\_demo.tcl} trong System Console, chạy trên kit DE10-Standard.}
+  \label{fig:board-console}
+\end{figure}
+
 \begin{table}[htbp]
 \centering
 \small
