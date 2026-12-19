@@ -298,14 +298,15 @@ Số liệu về sai số của thuật toán đo bằng golden model và đã n
 
 Tệp \texttt{smx\_de10.sof} được nạp vào FPGA Cyclone V của kit DE10-Standard qua USB-Blaster II bằng Quartus Programmer. Sau đó script \texttt{sw/system\_console/smx\_demo.tcl} chạy trong System Console, dùng JTAG to Avalon Master Bridge để ghi dữ liệu, ghi START, thăm dò bit DONE và đọc lại Y\_BUF; kết quả được so với vector sinh từ golden model. Giá trị đọc ra từ \texttt{HW\_PARAM} là \texttt{0x10310908}, tức $P = 8$, $L_{\max} = 512$, $R_{\max} = 16$, $N_{\text{SEG}} = 8$, phiên bản 0x10, đúng với bản thiết kế.
 
-Cả 11 test đạt (Bảng \ref{tab:board}): 10 test dữ liệu không có phần tử nào lệch so với golden model, và \texttt{CYCLE\_CNT} đọc từ board bằng đúng công thức $R \cdot (2\lceil L/P \rceil + 54) + 1$ ở mọi test. Test cuối ghi $\text{LEN} = 0$ rồi START: board trả STATUS bằng 6 (DONE và ERR) và \texttt{CYCLE\_CNT} bằng 0, giống kết quả mô phỏng. Khi đó \texttt{LEDR[1]} và \texttt{LEDR[2]} sáng; nhấn \texttt{KEY[0]} thì các đèn tắt và thanh ghi về 0. Log gốc là tệp \texttt{board\_demo\_2026-12-19.txt} trong thư mục \texttt{docs/report/logs}.
+Lần chạy đầu có 11 test, đều đạt (Bảng \ref{tab:board}): 10 test dữ liệu không có phần tử nào lệch so với golden model, và \texttt{CYCLE\_CNT} đọc từ board bằng đúng công thức $R \cdot (2\lceil L/P \rceil + 54) + 1$ ở mọi test. Test cuối ghi $\text{LEN} = 0$ rồi START: board trả STATUS bằng 6 (DONE và ERR) và \texttt{CYCLE\_CNT} bằng 0, giống kết quả mô phỏng. Khi đó \texttt{LEDR[1]} và \texttt{LEDR[2]} sáng; nhấn \texttt{KEY[0]} thì các đèn tắt và thanh ghi về 0. Log gốc là tệp \texttt{board\_demo\_2026-12-19.txt} trong thư mục \texttt{docs/report/logs}.
 
-Hình \ref{fig:board-console} là nguyên văn log in ra trong Tcl Console của System Console sau lệnh \texttt{source smx\_demo.tcl}, gồm dòng cấu hình đọc từ \texttt{HW\_PARAM}, 11 dòng kết quả và dòng \texttt{SMX\_DEMO\_RESULT: PASS}.
+Hình \ref{fig:board-console} là nguyên văn log in ra trong Tcl Console của System Console sau lệnh \texttt{source smx\_demo.tcl} ở lần chạy 62 test: dòng cấu hình đọc từ \texttt{HW\_PARAM}, 62 dòng kết quả và dòng \texttt{SMX\_DEMO\_RESULT: PASS}.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{board_demo_console.png}
-  \caption{Log của \texttt{smx\_demo.tcl} trong System Console, chạy trên kit DE10-Standard.}
+  \includegraphics[width=0.8\textwidth]{board_demo_console_a.png}\\[4pt]
+  \includegraphics[width=0.8\textwidth]{board_demo_console_b.png}
+  \caption{Log của \texttt{smx\_demo.tcl} trong System Console, chạy trên kit DE10-Standard (hai ảnh chụp liên tiếp của cùng một lần chạy 62 test).}
   \label{fig:board-console}
 \end{figure}
 
@@ -345,6 +346,8 @@ Hình \ref{fig:board-photo} là ảnh chụp lần chạy này: kit DE10-Standar
 \paragraph{So sánh với phần mềm.} Cùng bộ dữ liệu của mười test được tính lại bằng softmax float64 của numpy (hệ số $S = K / (2^{16}\log_2 e)$) để so với kết quả đọc từ board, ở Bảng \ref{tab:board}. Trong 2\,027 phần tử, 2\,026 phần tử bằng softmax float64 sau khi làm tròn về thang 1/256. Độ lệch lớn nhất là 0,5 LSB ở các hàng dài và dữ liệu ngẫu nhiên, đúng với phần sai số làm tròn đầu ra. Hai test có độ lệch tới 1,00 LSB là hàng một phần tử và hàng one-hot: xác suất bằng 1 tương ứng 256, nhưng đầu ra UINT8 bão hoà ở 255, nên đây là hệ quả của định dạng, không phải sai số tính toán. Test \texttt{rows16\_L37} có một phần tử khác float64, với độ lệch 0,76 LSB; nhóm chưa phân tích riêng phần tử này. Với golden model số nguyên, board không lệch phần tử nào.
 
 Về thời gian, \texttt{CYCLE\_CNT} đo trên board cho 209 chu kỳ với hai hàng $L = 197$, tức khoảng 104,5 chu kỳ mỗi hàng, đúng với số 104 dùng ở Bảng \ref{tab:sw}. Như vậy phần so sánh tốc độ với phần mềm dựa trên số chu kỳ đã được xác nhận bằng phần cứng thật; thời gian tuyệt đối trên board chưa được đo.
+
+Sau lần chạy đầu, bộ test được mở rộng lên 62 test (61 test dữ liệu và test cấu hình sai) bằng \texttt{gen\_test\_data.py}: quét $L$ qua 23 giá trị từ 2 đến 512 quanh bội của $P$ và lũy thừa của 2; hai lần chạy đầy cỡ $R_{\max} = 16$ hàng với $L = 512$; quét $K$ từ 1 đến 65\,535 trên hàng $L = 197$; các mẫu dữ liệu đặc biệt (toàn 0, dốc lên, dốc xuống, xen kẽ cực trị, giá trị lớn nhất ở phần tử đầu và cuối); và 12 test ngẫu nhiên về $L$, $R$, $K$. Mười test đầu giữ nguyên dữ liệu. Cả 62 test đạt trong lần chạy thứ hai (log \texttt{board\_demo\_62tests\_2026-12-19.txt}). Tổng cộng có 211 hàng, 40\,321 phần tử $Y$ và 42 giá trị $L$ khác nhau; không phần tử nào lệch golden model và \texttt{CYCLE\_CNT} khớp công thức ở mọi test. So với softmax float64, 40\,294 phần tử (99,93\%) bằng kết quả làm tròn, và độ lệch lớn nhất là 0,54 LSB sau khi tính bão hoà ở 255.
 
 Kết quả này cho thấy đường truy cập qua bus Avalon-MM hoạt động đúng trên phần cứng, nhưng đây chưa phải test mức bus theo từng chu kỳ. Các số đo trên board chỉ gồm tính đúng và số chu kỳ; thời gian chạy thật, công suất và tài nguyên toàn hệ thống chưa được đo.
 
