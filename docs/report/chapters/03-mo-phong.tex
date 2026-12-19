@@ -139,7 +139,7 @@ Với từng testcase, phần trích gồm ba dòng nói trên, thời điểm k
 
 \subsection{Kiểm chứng khả năng bắt lỗi}
 
-Để kiểm tra bộ test có phát hiện được lỗi hay không, mười ba lỗi được cố ý cài vào bản sao của mã RTL, mỗi lần một lỗi, rồi testcase phụ trách phần tương ứng được chạy lại. Cả mười ba lỗi đều bị phát hiện (Bảng \ref{tab:dv-mutation}). Lỗi thứ 13, làm mất bit cao nhất của $\mathit{Rcp}$, chỉ lộ ra khi tổng của hàng bằng đúng $2^{14}$; \texttt{ver02} không thấy lỗi này, chỉ \texttt{corner} bắt được, nên testcase \texttt{corner} được bổ sung. Phần này chạy bằng Verilator 5.020 ở $P = 8$, $N_{\text{SEG}} = 8$; mã RTL trong kho mã không bị thay đổi.
+Để kiểm tra bộ test có phát hiện được lỗi hay không, mười ba lỗi được cố ý cài vào bản sao của mã RTL, mỗi lần một lỗi, rồi cả bảy testcase được chạy lại trên bản sao đó. Một lỗi tính là bị phát hiện khi có ít nhất một testcase báo FAIL. Cả mười ba lỗi đều bị phát hiện (Bảng \ref{tab:dv-mutation}). Lỗi thứ 13, làm mất bit cao nhất của $\mathit{Rcp}$, chỉ lộ ra khi tổng của hàng bằng đúng $2^{14}$; sáu testcase còn lại không thấy lỗi này, chỉ \texttt{corner} bắt được, nên testcase \texttt{corner} được bổ sung. Phần này chạy trên ModelSim SE-64 2020.4 ở $P = 8$, $N_{\text{SEG}} = 8$, bằng lệnh \texttt{make dv} (danh sách lỗi ở \texttt{tb/dv/mutate.py}); mã RTL trong kho mã không bị thay đổi.
 
 \begin{table}[htbp]
 \centering
@@ -148,18 +148,18 @@ Với từng testcase, phần trích gồm ba dòng nói trên, thời điểm k
 \toprule
 \# & Lỗi được cài & Khối & Test phát hiện \\
 \midrule
-1  & Bỏ bước làm tròn khi chuẩn hoá & \texttt{smx\_norm}   & \texttt{ver02} \\
-2  & Bỏ phép dịch hiệu chỉnh tổng khi max tăng & \texttt{smx\_sumacc} & \texttt{ver02}, \texttt{random} \\
-3  & Tổng của hàng trước mang sang hàng sau & \texttt{smx\_sumacc} & \texttt{ver02} \\
-4  & Không che các lane ở phần đuôi $i \ge L$ & \texttt{smx\_ctrl}   & \texttt{ver02} \\
-5  & \texttt{CYCLE\_CNT} đếm sai bước & \texttt{smx\_csr}    & \texttt{latency} \\
+1  & Bỏ bước làm tròn khi chuẩn hoá & \texttt{smx\_norm}   & cả 7 \\
+2  & Bỏ phép dịch hiệu chỉnh tổng khi max tăng & \texttt{smx\_sumacc} & cả 7 \\
+3  & Tổng của hàng trước mang sang hàng sau & \texttt{smx\_sumacc} & cả 7 \\
+4  & Không che các lane ở phần đuôi $i \ge L$ & \texttt{smx\_ctrl}   & cả 7 \\
+5  & \texttt{CYCLE\_CNT} đếm sai bước & \texttt{smx\_csr}    & cả 7 \\
 6  & Nhận START khi đang BUSY & \texttt{smx\_csr}    & \texttt{proto} \\
 7  & Không báo ERR khi LEN hoặc ROWS ngoài khoảng & \texttt{smx\_csr}    & \texttt{proto} \\
 8  & Cho ghi LEN khi đang BUSY & \texttt{smx\_csr}    & \texttt{proto} \\
 9  & Cho ghi X\_BUF khi đang BUSY & \texttt{smx\_csr}    & \texttt{proto} \\
 10 & Bỏ qua \texttt{byteenable} của byte cao LEN & \texttt{smx\_csr}    & \texttt{reg} \\
 11 & Giải mã địa chỉ thanh ghi thiếu một bit (alias) & \texttt{smx\_csr}    & \texttt{reg} \\
-12 & LEN không được xoá khi reset & \texttt{smx\_csr}    & \texttt{random} \\
+12 & LEN không được xoá khi reset & \texttt{smx\_csr}    & \texttt{sanity}, \texttt{random} \\
 13 & Mất bit cao nhất của $\mathit{Rcp}$ & \texttt{smx\_divider} & \texttt{corner} \\
 \bottomrule
 \end{tabular}
@@ -224,7 +224,7 @@ Các Hình \ref{fig:dv-sanity} đến \ref{fig:dv-random} là ảnh chụp cửa
 
 \subsection{Giới hạn của kết quả}
 
-Kiểm thử dừng ở ranh giới của lõi: khẳng định ``không có X hoặc Z khi \texttt{readdatavalid}'' mới được kiểm ở dạng tương đương trên \texttt{acc\_readdata}, chưa qua bus Avalon. Độ phủ đã đo là độ phủ chức năng theo danh sách kịch bản; độ phủ mã chưa đo được vì phiên bản ModelSim đang dùng không hỗ trợ. Phần cài lỗi chạy trên Verilator, một trình mô phỏng hai trạng thái, nên không bắt được các lỗi chỉ lộ ra qua giá trị X.
+Kiểm thử dừng ở ranh giới của lõi: khẳng định ``không có X hoặc Z khi \texttt{readdatavalid}'' mới được kiểm ở dạng tương đương trên \texttt{acc\_readdata}, chưa qua bus Avalon. Độ phủ đã đo là độ phủ chức năng theo danh sách kịch bản; độ phủ mã chưa đo được vì phiên bản ModelSim đang dùng không hỗ trợ. Phần cài lỗi chạy trên ModelSim, mô phỏng bốn trạng thái, nên bắt được cả lỗi chỉ lộ ra qua giá trị X: lỗi 12 bị phát hiện vì LEN bằng X sau reset.
 
 \subsection{Kết quả tổng hợp trên FPGA}
 \label{sec:synth}
@@ -235,7 +235,7 @@ Kiểm thử dừng ở ranh giới của lõi: khẳng định ``không có X h
 
 \subsubsection{Tài nguyên và tần số}
 
-Lõi \texttt{smx\_core} được tổng hợp riêng, không kèm hệ thống, bằng Quartus Prime Lite 18.1 cho linh kiện 5CSXFC6D6F31C6 với ràng buộc clock 100 MHz. Bảng \ref{tab:synth} so kết quả sau Fitter với mục tiêu. Fmax là giá trị nhỏ hơn giữa hai góc slow 85\,°C và 0\,°C, đo qua ba seed của Fitter.
+Lõi \texttt{smx\_core} được tổng hợp riêng, không kèm hệ thống, bằng Quartus Prime Lite 18.1 cho linh kiện 5CSXFC6D6F31C6 với ràng buộc clock 100 MHz. Bảng \ref{tab:synth} so kết quả sau Fitter với mục tiêu. Fmax là giá trị nhỏ hơn giữa hai góc slow 85\,°C và 0\,°C, đo qua ba seed của Fitter. Các số được đo lại ngày 19/12/2026 trên mã RTL đã nạp xuống board (\texttt{syn/fit.sh}).
 
 \begin{table}[htbp]
 \centering
@@ -245,7 +245,7 @@ Chỉ số & Mục tiêu & Kết quả \\
 \midrule
 ALUT + DSP   & $> 1000$ & 1\,681 ALUT + 24 DSP \\
 Số DSP       & 12--24   & 24 \\
-Fmax         & $\ge 100$ MHz & 122,09 đến 134,41 MHz (3 seed) \\
+Fmax         & $\ge 100$ MHz & 126,89 đến 132,57 MHz (3 seed) \\
 Độ trễ mỗi hàng ($L = 512$) & $\le 192$ chu kỳ & 182 chu kỳ (mô phỏng) \\
 \bottomrule
 \end{tabular}
@@ -265,9 +265,9 @@ Bảng \ref{tab:sweep} ghi kết quả khi đổi số lane $P$ với $N_{\text{
 \toprule
 $P$ & ALM & ALUT & Thanh ghi & M10K & DSP & Fmax, seed 1 / 2 / 3 (MHz) & Chu kỳ/hàng \\
 \midrule
-4  &    645 &    991 &    860 & 18 & 12 & 148,81 / 148,24 / 138,03 & 310 \\
-8  & 1\,035 & 1\,681 & 1\,211 & 21 & 24 & 122,09 / 129,87 / 134,41 & 182 \\
-16 & 1\,821 & 2\,994 & 2\,011 & 33 & 48 & 108,57 / 112,94 / 107,83 & 118 \\
+4  &    644 &    991 &    859 & 18 & 12 & 151,33 / 148,24 / 138,03 & 310 \\
+8  & 1\,033 & 1\,681 & 1\,203 & 21 & 24 & 126,89 / 132,57 / 128,55 & 182 \\
+16 & 1\,828 & 2\,994 & 2\,024 & 33 & 48 & 112,41 / 112,66 / 112,74 & 118 \\
 \bottomrule
 \end{tabular}
 \caption{Tài nguyên, Fmax sau Fitter và độ trễ mỗi hàng với $L = 512$ khi quét $P$.}
@@ -287,9 +287,9 @@ Việc quét $N_{\text{SEG}} \in \{4, 16\}$ qua Fitter chưa được thực hi�
 
 \subsubsection{Nhận xét}
 
-Mục tiêu tần số 100 MHz đạt ở mọi lần chạy, sát nhất là 107,83 MHz ở $P = 16$. Mục tiêu tài nguyên của môn học, tổng ALUT và DSP trên 1000, đạt ở cả ba giá trị $P$; sát nhất là $P = 4$ với 991 ALUT và 12 DSP. Tăng $P$ gấp đôi làm số ALUT tăng khoảng 1,7 đến 1,8 lần và giảm gần một nửa số chu kỳ của hai lượt quét, nhưng phần cố định 54 chu kỳ mỗi hàng không đổi, nên lợi ích về độ trễ giảm dần với hàng ngắn.
+Mục tiêu tần số 100 MHz đạt ở mọi lần chạy, sát nhất là 112,41 MHz ở $P = 16$. Mục tiêu tài nguyên của môn học, tổng ALUT và DSP trên 1000, đạt ở cả ba giá trị $P$; sát nhất là $P = 4$ với 991 ALUT và 12 DSP. Tăng $P$ gấp đôi làm số ALUT tăng khoảng 1,7 đến 1,8 lần và giảm gần một nửa số chu kỳ của hai lượt quét, nhưng phần cố định 54 chu kỳ mỗi hàng không đổi, nên lợi ích về độ trễ giảm dần với hàng ngắn.
 
-Fmax chỉ phản ánh các đường từ thanh ghi tới thanh ghi, vì tệp ràng buộc chỉ khai báo clock; các cổng \texttt{acc\_*} và \texttt{rst\_n} chưa được ràng buộc. Fmax giữa các seed chênh nhau tới khoảng 10\% ở $P = 8$, nên so sánh hai phương án cần chạy nhiều seed.
+Fmax chỉ phản ánh các đường từ thanh ghi tới thanh ghi, vì tệp ràng buộc chỉ khai báo clock; các cổng \texttt{acc\_*} và \texttt{rst\_n} chưa được ràng buộc. Fmax giữa các seed chênh nhau tới khoảng 10\% ở $P = 4$, nên so sánh hai phương án cần chạy nhiều seed.
 
 Số liệu về sai số của thuật toán đo bằng golden model và đã nêu ở mục \ref{sec:err}. Hệ thống demo gồm JTAG to Avalon Master Bridge và \texttt{smx} đã biên dịch thành công cho DE10-Standard với clock 50 MHz. Tài nguyên và timing của toàn hệ thống không được ghi lại.
 
